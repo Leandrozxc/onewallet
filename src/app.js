@@ -3100,91 +3100,103 @@
       : ['How do I try the demo?', 'How does encryption work?'];
 
     return `
-      <div class="fixed ${S.authenticated ? 'bottom-20 md:bottom-5' : 'bottom-5'} right-4 z-30">
-        <button type="button" data-action="open-companion" aria-label="Chat with Ollie the otter" class="group inline-flex items-center gap-2 pl-1.5 pr-4 h-12 rounded-full bg-dark-surface text-dark-ink border border-dark-line hover:bg-dark-elevated active:scale-[0.97] transition-[transform,background-color] duration-150 cursor-pointer">
-          ${Companion.renderOllie(brief.pose, { size: 36, dark: true, decorative: true })}
-          <span class="flex flex-col text-left leading-tight">
-            <span class="text-xs font-semibold tracking-[-0.01em] text-dark-ink">Chat with Ollie</span>
-            <span class="text-[11px] text-brand-emerald-bright font-medium">AI Companion</span>
+      ${S.companionOpen ? `
+        <div class="fixed ${S.authenticated ? 'bottom-[156px] md:bottom-[104px]' : 'bottom-[104px]'} right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[392px] ollie-pop-in">
+          <div class="relative">
+            <!-- Ollie perched freely on the top-left rim of the chat card -->
+            <div class="absolute -top-11 left-4 z-10 pointer-events-none ollie-perch">
+              ${Companion.renderOllie(activePose, { size: 70, framed: false, decorative: true })}
+            </div>
+
+            <aside role="dialog" aria-modal="false" aria-label="Ollie Financial Companion" data-companion-panel class="w-full max-h-[min(560px,68dvh)] bg-card border border-line rounded-[16px] shadow-[0_18px_48px_rgba(15,23,42,0.16)] flex flex-col overflow-hidden">
+              <div class="bg-card border-b border-line pt-3.5 pb-3 pl-[92px] pr-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h2 class="text-sm font-semibold text-ink leading-tight">Ollie</h2>
+                    <span class="w-2 h-2 rounded-full ${S.companionBusy ? 'bg-marigold' : 'bg-gain'}" aria-hidden="true"></span>
+                  </div>
+                  <p class="text-xs text-mute leading-tight mt-0.5 truncate">${S.companionBusy ? 'Checking your numbers…' : 'Your AI Companion · 100% local'}</p>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  ${msgs.length ? `<button type="button" data-action="clear-companion" aria-label="Reset conversation" title="Reset conversation" class="inline-flex items-center justify-center w-8 h-8 rounded-ctl text-mute hover:text-ink hover:bg-subtle cursor-pointer text-sm">↻</button>` : ''}
+                  <button type="button" data-action="close-companion" aria-label="Minimize companion" title="Minimize" class="inline-flex items-center justify-center w-8 h-8 rounded-ctl text-mute hover:text-ink hover:bg-subtle cursor-pointer text-base leading-none">–</button>
+                  <button type="button" data-action="close-companion" aria-label="Close companion" title="Close" class="inline-flex items-center justify-center w-8 h-8 rounded-ctl text-mute hover:text-ink hover:bg-subtle cursor-pointer">${icon(I.close, 'w-4 h-4', 16)}</button>
+                </div>
+              </div>
+
+              <div id="companion-log" class="flex-1 overflow-y-auto p-4 space-y-3 bg-card">
+                <div class="flex items-start gap-2.5">
+                  ${Companion.renderOllie(brief.pose, { size: 32, decorative: true })}
+                  <div class="rounded-[12px] bg-paper border border-line px-3.5 py-2.5 text-sm text-ink max-w-[84%]">
+                    <p class="font-medium text-ink leading-snug">${esc(brief.headline)}</p>
+                    <p class="text-xs text-ink-2 mt-1 leading-relaxed">${esc(brief.detail)}</p>
+                  </div>
+                </div>
+
+                ${!msgs.length ? `
+                  <div class="pl-10 flex flex-col items-start gap-2">
+                    ${chipPrompts.slice(0, 5).map(qp => `<button type="button" data-action="ask-companion" data-prompt="${esc(qp)}" class="text-left text-[13px] px-3.5 py-2 rounded-[12px] bg-paper border border-line text-ink hover:border-brand-primary/50 hover:bg-subtle transition-colors duration-150 cursor-pointer">${esc(qp)}</button>`).join('')}
+                  </div>
+                ` : ''}
+
+                ${msgs.map(m => m.role === 'user' ? `
+                  <div class="flex justify-end">
+                    <div class="rounded-[12px] bg-dark-surface text-dark-ink px-3.5 py-2.5 text-sm max-w-[82%] leading-relaxed">${esc(m.text)}</div>
+                  </div>
+                ` : `
+                  <div class="flex items-start gap-2.5">
+                    ${Companion.renderOllie(m.pose || 'default', { size: 32, decorative: true })}
+                    <div class="rounded-[12px] bg-paper border border-line px-3.5 py-2.5 text-sm text-ink max-w-[84%]">
+                      <p class="leading-relaxed">${esc(m.text)}</p>
+                      ${m.basis ? `<p class="text-[11px] text-mute mt-1.5 pt-1.5 border-t border-line">Source: ${esc(m.basis)}</p>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+
+                ${msgs.length && !S.companionBusy && !S.companionError && chipPrompts.length ? `
+                  <div class="pl-10 flex flex-wrap gap-1.5 pt-0.5">
+                    ${chipPrompts.slice(0, 3).map(qp => `<button type="button" data-action="ask-companion" data-prompt="${esc(qp)}" class="text-xs px-3 py-1.5 rounded-full bg-paper border border-line text-ink-2 hover:text-ink hover:border-brand-primary/50 cursor-pointer">${esc(qp)}</button>`).join('')}
+                  </div>` : ''}
+
+                ${S.companionBusy ? `
+                  <div class="flex items-start gap-2.5" role="status" aria-live="polite">
+                    ${Companion.renderOllie('thinking', { size: 32, decorative: true })}
+                    <div class="rounded-[12px] bg-paper border border-line px-3.5 py-2.5 text-xs text-mute">Ollie is looking over your numbers…</div>
+                  </div>` : ''}
+
+                ${S.companionError ? `
+                  <div class="flex items-start gap-2.5" role="alert">
+                    ${Companion.renderOllie('concerned', { size: 32, decorative: true })}
+                    <div class="rounded-[12px] bg-paper border border-alert/40 p-3 text-xs text-ink space-y-2 max-w-[84%]">
+                      <p class="text-alert font-medium">Couldn’t complete that check: ${esc(S.companionError)}</p>
+                      <button type="button" data-action="retry-companion" class="${C.btn2} h-8 px-3 text-xs">Try again</button>
+                    </div>
+                  </div>` : ''}
+              </div>
+
+              <div class="p-3 border-t border-line bg-card shrink-0">
+                <div class="flex items-center gap-2">
+                  <label for="companion-input" class="sr-only">Ask Ollie a financial question</label>
+                  <input id="companion-input" type="text" class="flex-1 h-10 px-3.5 rounded-full bg-card border border-line text-sm text-ink placeholder:text-mute focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary" placeholder="Ask Ollie anything…">
+                  <button type="button" data-action="send-companion" aria-label="Send message" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-primary text-white hover:bg-brand-primary-hover active:scale-[0.95] transition-[transform,background-color] duration-100 shrink-0 cursor-pointer" ${S.companionBusy ? 'disabled' : ''}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>` : ''}
+
+      <!-- Freestanding clickable Ollie character with idle bobbing & ground halo (no container!) -->
+      <div class="fixed ${S.authenticated ? 'bottom-[72px] md:bottom-4' : 'bottom-4'} right-4 sm:right-6 z-40 flex flex-col items-center">
+        <button type="button" data-action="${S.companionOpen ? 'close-companion' : 'open-companion'}" aria-label="${S.companionOpen ? 'Minimize Ollie chat' : 'Chat with Ollie the otter'}" aria-expanded="${Boolean(S.companionOpen)}" class="group relative flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-primary rounded-full">
+          ${!S.companionOpen ? `<span class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 mb-1 px-2.5 py-1 rounded-full bg-dark-surface text-dark-ink border border-dark-line text-[11px] font-medium whitespace-nowrap">Ask Ollie</span>` : ''}
+          <span class="ollie-idle block transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
+            ${Companion.renderOllie(S.companionOpen ? 'happy' : brief.pose, { size: 74, framed: false, decorative: true })}
           </span>
+          <span class="ollie-shadow -mt-2 block w-12 h-2.5 rounded-full border border-brand-emerald-bright/70 bg-brand-emerald-bright/20" aria-hidden="true"></span>
         </button>
       </div>
-
-      ${S.companionOpen ? `
-        <div data-companion-backdrop class="fixed inset-0 z-50 bg-ink/40 flex justify-end">
-          <aside role="dialog" aria-modal="true" aria-label="Ollie Financial Companion" data-companion-panel class="dialog-in w-full sm:w-[420px] h-dvh bg-card border-l border-line flex flex-col">
-            <div class="bg-dark-surface text-dark-ink border-b border-dark-line shrink-0">
-              <div class="h-1 w-full flex" aria-hidden="true">
-                <span class="block h-full w-2/3 bg-brand-emerald-bright"></span>
-                <span class="block h-full w-1/3 bg-brand-amber-bright"></span>
-              </div>
-              <div class="px-4 py-3 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                  ${Companion.renderOllie(activePose, { size: 46, dark: true })}
-                  <div class="min-w-0">
-                    <h2 class="text-sm font-semibold text-dark-ink leading-tight">Ollie · Financial Companion</h2>
-                    <p class="text-xs text-dark-mute leading-tight mt-0.5">${S.companionBusy ? 'Checking your numbers…' : '100% local · grounded in your real data'}</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  ${msgs.length ? `<button type="button" data-action="clear-companion" class="text-xs text-dark-mute hover:text-dark-ink px-2 h-8 rounded-ctl hover:bg-dark-elevated cursor-pointer">Clear</button>` : ''}
-                  <button type="button" data-action="close-companion" aria-label="Close companion" class="inline-flex items-center justify-center w-9 h-9 rounded-ctl text-dark-mute hover:text-dark-ink hover:bg-dark-elevated cursor-pointer">${icon(I.close, 'w-4 h-4', 16)}</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="companion-log" class="flex-1 overflow-y-auto p-4 space-y-3 bg-paper">
-              <div class="flex items-start gap-2.5">
-                ${Companion.renderOllie(brief.pose, { size: 34, decorative: true })}
-                <div class="rounded-card bg-card border border-line p-3 text-sm text-ink max-w-[85%]">
-                  <p class="font-medium text-ink">${esc(brief.headline)}</p>
-                  <p class="text-xs text-ink-2 mt-1 leading-relaxed">${esc(brief.detail)}</p>
-                  <p class="text-[11px] text-mute mt-2 pt-1.5 border-t border-line">Source: ${S.authenticated ? 'Actual recorded workspace data' : 'One Wallet guide'}</p>
-                </div>
-              </div>
-
-              ${msgs.map(m => m.role === 'user' ? `
-                <div class="flex justify-end">
-                  <div class="rounded-card bg-dark-surface text-dark-ink px-3.5 py-2.5 text-sm max-w-[82%]">${esc(m.text)}</div>
-                </div>
-              ` : `
-                <div class="flex items-start gap-2.5">
-                  ${Companion.renderOllie(m.pose || 'default', { size: 34, decorative: true })}
-                  <div class="rounded-card bg-card border border-line p-3 text-sm text-ink max-w-[85%]">
-                    <p class="leading-relaxed">${esc(m.text)}</p>
-                    ${m.basis ? `<p class="text-[11px] text-mute mt-2 pt-1.5 border-t border-line">Source: ${esc(m.basis)}</p>` : ''}
-                  </div>
-                </div>
-              `).join('')}
-
-              ${S.companionBusy ? `
-                <div class="flex items-start gap-2.5" role="status" aria-live="polite">
-                  ${Companion.renderOllie('thinking', { size: 34, decorative: true })}
-                  <div class="rounded-card bg-card border border-line px-3.5 py-2.5 text-xs text-mute">Ollie is looking over your numbers…</div>
-                </div>` : ''}
-
-              ${S.companionError ? `
-                <div class="flex items-start gap-2.5" role="alert">
-                  ${Companion.renderOllie('concerned', { size: 34, decorative: true })}
-                  <div class="rounded-card bg-card border border-alert/40 p-3 text-xs text-ink space-y-2 max-w-[85%]">
-                    <p class="text-alert font-medium">Couldn’t complete that check: ${esc(S.companionError)}</p>
-                    <button type="button" data-action="retry-companion" class="${C.btn2} h-8 px-3 text-xs">Try again</button>
-                  </div>
-                </div>` : ''}
-            </div>
-
-            <div class="p-3 border-t border-line bg-card shrink-0 space-y-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-              <div class="flex flex-wrap gap-1.5">
-                ${chipPrompts.slice(0, 5).map(qp => `<button type="button" data-action="ask-companion" data-prompt="${esc(qp)}" class="text-xs px-2.5 py-1 rounded-full bg-paper border border-line text-ink-2 hover:text-ink hover:border-ink/40 cursor-pointer">${esc(qp)}</button>`).join('')}
-              </div>
-              <div class="flex items-center gap-2">
-                <label for="companion-input" class="sr-only">Ask Ollie a financial question</label>
-                <input id="companion-input" type="text" class="${C.input} flex-1 text-sm" placeholder="Ask Ollie anything about your finances…">
-                <button type="button" data-action="send-companion" class="${C.btn} px-3.5 shrink-0" ${S.companionBusy ? 'disabled' : ''}>Send</button>
-              </div>
-            </div>
-          </aside>
-        </div>` : ''}
     `;
   }
 
