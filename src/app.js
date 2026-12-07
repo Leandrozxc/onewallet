@@ -65,17 +65,18 @@
     alert: '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>'
   };
 
-  /* ---------- Brand-Forward Passbook Design Vocabulary ---------- */
+  /* ---------- Official OneWallet Design Vocabulary (Navy Primary · Orange Accent · Green Positive) ---------- */
   const C = {
     card: 'bg-card border border-line rounded-card',
     cardDark: 'bg-dark-surface text-dark-ink border border-dark-line rounded-card',
-    btn: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-brand-primary text-white text-sm font-medium hover:bg-brand-primary-hover active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,background-color,opacity] duration-100 cursor-pointer',
+    btn: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-brand-navy text-white text-sm font-medium hover:bg-brand-navy-hover active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,background-color,opacity] duration-100 cursor-pointer',
+    btnPositive: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-brand-green text-white text-sm font-medium hover:bg-brand-green-hover active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,background-color,opacity] duration-100 cursor-pointer',
     btn2: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-card text-ink border border-line text-sm font-medium hover:bg-subtle hover:border-ink/30 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,background-color,border-color,opacity] duration-100 cursor-pointer',
     btnDanger: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-alert text-card text-sm font-medium hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,opacity] duration-100 cursor-pointer',
     link: 'text-sm font-medium text-ink-2 hover:text-ink underline-offset-4 hover:underline cursor-pointer',
     iconBtn: 'inline-flex items-center justify-center w-9 h-9 max-sm:w-11 max-sm:h-11 touch-target rounded-ctl text-mute hover:text-ink hover:bg-subtle cursor-pointer',
     label: 'block text-sm font-medium text-ink mb-1.5',
-    input: 'w-full h-10 px-3 rounded-ctl bg-card border border-line text-[15px] text-ink placeholder:text-mute focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary aria-[invalid=true]:border-alert aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-alert',
+    input: 'w-full h-10 px-3 rounded-ctl bg-card border border-line text-[15px] text-ink placeholder:text-mute focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy aria-[invalid=true]:border-alert aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-alert',
     cardTitle: 'text-base font-semibold text-ink tracking-[-0.01em]',
     meta: 'text-xs text-mute',
     h1: 'text-[22px] md:text-[24px] leading-tight font-semibold text-ink tracking-[-0.015em] text-balance'
@@ -1101,7 +1102,7 @@
       btn.setAttribute('aria-pressed', String(on));
       const bar = btn.querySelector('[data-dot-bar]');
       if (bar) {
-        bar.className = `block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${on ? 'scale-x-100 bg-brand-primary' : 'scale-x-50 bg-track'}`;
+        bar.className = `block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${on ? 'scale-x-100 bg-brand-orange' : 'scale-x-50 bg-track'}`;
       }
     });
     const sum = document.getElementById('carousel-summary');
@@ -2014,7 +2015,7 @@
         </div>
         ${field('goal-name', 'Goal name', `<input ${inputAttrs('goal-name')} placeholder="e.g. Emergency Buffer" value="${draft('goal-name', g.name)}" data-autofocus>`)}
         ${field('goal-target', 'Target amount (₱)', `<input ${inputAttrs('goal-target')} type="number" inputmode="decimal" step="0.01" min="0" placeholder="5000.00" value="${draft('goal-target', g.target)}">`)}`,
-        `${cancelBtn}<button type="button" data-action="save-goal" class="${C.btn}">Save goal</button>`
+        `${cancelBtn}<button type="button" data-action="save-goal" class="${C.btnPositive}">Save goal</button>`
       );
     }
   };
@@ -2239,6 +2240,7 @@
                 ? `<div class="flex justify-between gap-2 pt-0.5"><dt class="text-brand-amber-bright font-medium">Bill coverage shortfall</dt><dd class="font-semibold text-brand-amber-bright">− ${peso(r.billShortfall)}</dd></div>`
                 : `<div class="flex justify-between gap-2 pt-0.5"><dt class="text-dark-mute">Safe to spend until ${esc(pdShort)}</dt><dd class="font-medium text-brand-emerald-bright">${peso(r.safeToSpend)}</dd></div>`}
               <div class="flex justify-between gap-2 pt-2 border-t border-dark-line font-semibold text-dark-ink"><dt>Daily allowance (÷ ${r.daysLeft}d)</dt><dd>${peso(r.dailyAllowance)} / day</dd></div>
+              <p class="text-[11px] text-dark-mute pt-1 border-t border-dark-line/60 leading-snug">Formula: (Total balance − Quarantined bills) ÷ ${r.daysLeft} day${r.daysLeft === 1 ? '' : 's'} to payday.</p>
             </dl>
           </div>
         </section>
@@ -2426,7 +2428,7 @@
             ${len > 1 ? `
               <div class="flex items-center justify-center gap-1 mt-2" role="group" aria-label="Choose active card">
                 ${S.w.map((cw, i) => `<button type="button" data-dot-idx="${i}" data-action="go-card" data-idx="${i}" aria-pressed="${i === activeIdx}" aria-label="Select ${esc(cw.n)}" class="h-9 px-1.5 touch-target inline-flex items-center justify-center cursor-pointer">
-                  <span data-dot-bar class="block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${i === activeIdx ? 'scale-x-100 bg-brand-primary' : 'scale-x-50 bg-track'}"></span>
+                  <span data-dot-bar class="block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${i === activeIdx ? 'scale-x-100 bg-brand-orange' : 'scale-x-50 bg-track'}"></span>
                 </button>`).join('')}
               </div>` : ''}
           </section>
@@ -2525,8 +2527,12 @@
       const p = S.pr;
       return `
         ${pageHead('Import alert', 'Verify and convert a payment SMS or app notification into a ledger entry')}
+        <div class="${C.card} border-l-[3px] border-l-brand-navy px-4 py-3 mb-4 flex items-start gap-2.5 text-xs text-ink-2">
+          <span class="text-brand-navy mt-0.5">${icon(I.lock, 'w-4 h-4', 15)}</span>
+          <p><strong class="font-semibold text-ink">Parsed 100% locally in your browser:</strong> Pasted SMS text never leaves your device. OTPs, failed alerts, and balance inquiries are automatically blocked, and every parsed field stays editable before saving.</p>
+        </div>
         <section class="${C.card} p-5 mb-5">
-          <label class="${C.label}" for="raw">1. Paste transaction SMS or push notification</label>
+          <label class="${C.label}" for="raw">Step 1 · Paste transaction SMS or push notification</label>
           <textarea id="raw" rows="3" data-input="raw-sms" class="${C.input} h-auto py-2.5 leading-relaxed resize-y" placeholder="GCash: You have paid ₱189.00 to Jollibee. Ref. No. 5012 884 991.">${esc(S.raw)}</textarea>
           <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
             <div class="flex items-center gap-2">
@@ -2841,79 +2847,92 @@
 
       return `
         ${pageHead('Settings & Accounts', `${esc(S.fullName)} (${esc(S.email)})`)}
-        <div class="space-y-4">
-          <section class="${C.card} divide-y divide-line">
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <p class="text-sm font-semibold text-ink">Profile & payday schedule</p>
-                <p class="${C.meta}">Schedule: ${Domain.paydayModeLabel(S.paydayMode)} · Next payday: ${esc(pdShort)} (${pdState.daysLeft}d)</p>
-              </div>
-              <button type="button" data-action="open-modal" data-modal="payday" class="${C.btn2}">Configure…</button>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full ${syncInfo.dot}"></span>
-                  <p class="text-sm font-semibold text-ink">Persistence & Supabase Cloud (${esc(syncInfo.short)})</p>
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-[0.06em] text-mute mb-2 px-1">Preferences & Cloud Sync</h2>
+            <section class="${C.card} divide-y divide-line">
+              <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                  <p class="text-sm font-semibold text-ink">Profile & payday schedule</p>
+                  <p class="${C.meta}">Schedule: ${Domain.paydayModeLabel(S.paydayMode)} · Next payday: ${esc(pdShort)} (${pdState.daysLeft}d)</p>
                 </div>
-                <p class="${C.meta} mt-0.5">${esc(syncInfo.detail)}</p>
-                ${sbCfg.url ? `<p class="${C.meta} mt-0.5">Endpoint: ${esc(sbCfg.url)}</p>` : ''}
+                <button type="button" data-action="open-modal" data-modal="payday" class="${C.btn2}">Configure…</button>
               </div>
-              <div class="flex flex-wrap gap-2">
-                ${S.sbUserId && (S.sbToken || S.sbRefreshToken) ? `<button type="button" data-action="sync-now" class="${C.btn2}">Sync now</button>` : ''}
-                <button type="button" data-action="open-modal" data-modal="supabase" class="${C.btn2}">Cloud endpoint…</button>
-              </div>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <p class="text-sm font-semibold text-ink">Data portability & backups</p>
-                <p class="${C.meta}">Export ledger entries to spreadsheet CSV or save an encrypted-vault JSON workspace backup.</p>
+              <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full ${syncInfo.dot}"></span>
+                    <p class="text-sm font-semibold text-ink">Persistence & Supabase Cloud (${esc(syncInfo.short)})</p>
+                  </div>
+                  <p class="${C.meta} mt-0.5">${esc(syncInfo.detail)}</p>
+                  ${sbCfg.url ? `<p class="${C.meta} mt-0.5">Endpoint: ${esc(sbCfg.url)}</p>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${S.sbUserId && (S.sbToken || S.sbRefreshToken) ? `<button type="button" data-action="sync-now" class="${C.btn2}">Sync now</button>` : ''}
+                  <button type="button" data-action="open-modal" data-modal="supabase" class="${C.btn2}">Cloud endpoint…</button>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-action="export-all-csv" class="${C.btn2}">${icon(I.download, 'w-4 h-4', 16)}Export CSV</button>
-                <button type="button" data-action="export-backup" class="${C.btn2}">${icon(I.download, 'w-4 h-4', 16)}Backup JSON</button>
-                <label class="${C.btn2} cursor-pointer">
-                  ${icon(I.upload, 'w-4 h-4', 16)}Restore JSON
-                  <input type="file" accept=".json,application/json" data-change="restore-backup-file" class="sr-only">
-                </label>
-              </div>
-            </div>
+            </section>
+          </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <p class="text-sm font-semibold text-ink">Card vault security</p>
-                <p class="${C.meta}">PBKDF2-SHA256 (${Vault.KDF_ITERATIONS_V3.toLocaleString()} iterations, domain-separated salts) + AES-256-GCM · ${sessionVaultKey || S.isDemo ? 'Unlocked in memory' : 'Locked at rest'}.</p>
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-[0.06em] text-mute mb-2 px-1">Security & Data Portability</h2>
+            <section class="${C.card} divide-y divide-line">
+              <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                  <p class="text-sm font-semibold text-ink">Card vault security</p>
+                  <p class="${C.meta}">PBKDF2-SHA256 (${Vault.KDF_ITERATIONS_V3.toLocaleString()} iterations, domain-separated salts) + AES-256-GCM · ${sessionVaultKey || S.isDemo ? 'Unlocked in memory' : 'Locked at rest'}.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${!S.isDemo && !sessionVaultKey ? `<button type="button" data-action="open-modal" data-modal="unlockVault" class="${C.btn2}">Unlock card vault</button>` : ''}
+                  ${!S.isDemo && sessionVaultKey ? `<button type="button" data-action="lock-vault-now" class="${C.btn2}">Lock card vault</button>` : ''}
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                ${!S.isDemo && !sessionVaultKey ? `<button type="button" data-action="open-modal" data-modal="unlockVault" class="${C.btn2}">Unlock card vault</button>` : ''}
-                ${!S.isDemo && sessionVaultKey ? `<button type="button" data-action="lock-vault-now" class="${C.btn2}">Lock card vault</button>` : ''}
-              </div>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <p class="text-sm font-semibold text-ink">Switch account or sign out (${accounts.length} on this browser)</p>
-                <p class="${C.meta}">Signing out clears your in-memory vault key and locks workspace routes.</p>
+              <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                  <p class="text-sm font-semibold text-ink">Export & workspace backups</p>
+                  <p class="${C.meta}">Export ledger entries to spreadsheet CSV or save an encrypted-vault JSON workspace backup.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-action="export-all-csv" class="${C.btn2}">${icon(I.download, 'w-4 h-4', 16)}Export CSV</button>
+                  <button type="button" data-action="export-backup" class="${C.btn2}">${icon(I.download, 'w-4 h-4', 16)}Backup JSON</button>
+                  <label class="${C.btn2} cursor-pointer">
+                    ${icon(I.upload, 'w-4 h-4', 16)}Restore JSON
+                    <input type="file" accept=".json,application/json" data-change="restore-backup-file" class="sr-only">
+                  </label>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-action="signup-from-settings" class="${C.btn2}">Create new account</button>
-                <button type="button" data-action="signout" class="${C.btn}">Switch / Sign out</button>
-              </div>
-            </div>
+            </section>
+          </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div>
-                <p class="text-sm font-semibold text-ink">${S.isDemo ? 'Reset demo workspace' : 'Delete or reset local data'}</p>
-                <p class="${C.meta}">${S.isDemo ? 'Restore original sample wallets, entries, and bills.' : 'Remove this account from this browser or reset all local storage.'}</p>
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-[0.06em] text-mute mb-2 px-1">Account & Danger Zone</h2>
+            <section class="${C.card} divide-y divide-line">
+              <div class="flex flex-wrap items-center justify-between gap-3 p-5">
+                <div>
+                  <p class="text-sm font-semibold text-ink">Switch account or sign out (${accounts.length} on this browser)</p>
+                  <p class="${C.meta}">Signing out clears your in-memory vault key and locks workspace routes.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-action="signup-from-settings" class="${C.btn2}">Create new account</button>
+                  <button type="button" data-action="signout" class="${C.btn}">Switch / Sign out</button>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                ${!S.isDemo ? `<button type="button" data-action="open-modal" data-modal="confirmDelAccount" class="${C.btn2} !border-alert/50 !text-alert hover:!bg-alert/5">Remove this account…</button>` : ''}
-                <button type="button" data-action="open-modal" data-modal="reset" class="${C.btn2} !border-alert/50 !text-alert hover:!bg-alert/5">Reset all…</button>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 p-5 bg-alert/[0.02]">
+                <div>
+                  <p class="text-sm font-semibold text-alert">${S.isDemo ? 'Reset demo workspace' : 'Delete or reset local data'}</p>
+                  <p class="${C.meta}">${S.isDemo ? 'Permanently restore original sample wallets, entries, and bills on this browser.' : 'Permanently remove this account from this browser or reset all local storage.'}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${!S.isDemo ? `<button type="button" data-action="open-modal" data-modal="confirmDelAccount" class="${C.btn2} !border-alert/50 !text-alert hover:!bg-alert/5">Remove this account…</button>` : ''}
+                  <button type="button" data-action="open-modal" data-modal="reset" class="${C.btn2} !border-alert/50 !text-alert hover:!bg-alert/5">Reset all…</button>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>`;
     },
 
@@ -2979,10 +2998,10 @@
     const on = S.view === k;
     const count = k === 'bills' && S.b.length ? S.b.length : 0;
     return `<a href="#${k}" ${on ? 'aria-current="page"' : ''} class="relative flex items-center gap-2.5 h-10 mx-3 px-3 rounded-ctl text-sm transition-colors duration-150 ${on ? 'bg-dark-elevated font-semibold text-dark-ink border border-dark-line' : 'text-dark-mute hover:text-dark-ink hover:bg-dark-elevated/60'}">
-      ${on ? '<span class="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-emerald-bright" aria-hidden="true"></span>' : ''}
-      <span class="${on ? 'text-brand-emerald-bright' : ''}">${icon(ic, 'w-4 h-4', 16)}</span>
+      ${on ? '<span class="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-orange-bright" aria-hidden="true"></span>' : ''}
+      <span class="${on ? 'text-brand-orange-bright' : ''}">${icon(ic, 'w-4 h-4', 16)}</span>
       <span class="truncate">${l}</span>
-      ${count ? `<span class="ml-auto tnum text-xs font-medium px-1.5 py-0.5 rounded-full ${on ? 'bg-brand-amber-bright/20 text-brand-amber-bright' : 'bg-dark-bg text-dark-mute border border-dark-line'}">${count}</span>` : ''}
+      ${count ? `<span class="ml-auto tnum text-xs font-medium px-1.5 py-0.5 rounded-full ${on ? 'bg-brand-orange-bright/20 text-brand-orange-bright' : 'bg-dark-bg text-dark-mute border border-dark-line'}">${count}</span>` : ''}
     </a>`;
   };
 
@@ -3178,7 +3197,7 @@
                 <div class="flex items-center gap-2">
                   <label for="companion-input" class="sr-only">Ask Ollie a financial question</label>
                   <input id="companion-input" type="text" class="flex-1 h-10 px-3.5 rounded-full bg-card border border-line text-sm text-ink placeholder:text-mute focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary" placeholder="Ask Ollie anything…">
-                  <button type="button" data-action="send-companion" aria-label="Send message" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-primary text-white hover:bg-brand-primary-hover active:scale-[0.95] transition-[transform,background-color] duration-100 shrink-0 cursor-pointer" ${S.companionBusy ? 'disabled' : ''}>
+                  <button type="button" data-action="send-companion" aria-label="Send message" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-green text-white hover:bg-brand-green-hover active:scale-[0.95] transition-[transform,background-color] duration-100 shrink-0 cursor-pointer" ${S.companionBusy ? 'disabled' : ''}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                   </button>
                 </div>
@@ -3194,7 +3213,7 @@
           <span class="ollie-idle block transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
             ${Companion.renderOllie(S.companionOpen ? 'happy' : brief.pose, { size: 74, framed: false, decorative: true })}
           </span>
-          <span class="ollie-shadow -mt-2 block w-12 h-2.5 rounded-full border border-brand-emerald-bright/70 bg-brand-emerald-bright/20" aria-hidden="true"></span>
+          <span class="ollie-shadow -mt-2 block w-12 h-2.5 rounded-full border border-brand-orange-bright/65 bg-brand-orange-bright/15" aria-hidden="true"></span>
         </button>
       </div>
     `;
@@ -3271,11 +3290,11 @@
 
           ${S.storageWarning ? `<div role="alert" class="bg-alert text-card text-xs px-4 py-2 text-center">Local storage warning: ${esc(S.storageWarning)}</div>` : ''}
 
-          <main id="main" tabindex="-1" class="w-full max-w-[1160px] mx-auto px-4 sm:px-6 md:px-8 pt-5 md:pt-7 pb-24 md:pb-10 focus:outline-none">
+          <main id="main" tabindex="-1" class="w-full max-w-[1160px] mx-auto px-4 sm:px-6 md:px-8 pt-5 md:pt-7 pb-28 md:pb-24 focus:outline-none">
             ${V[S.view]()}
           </main>
 
-          <div id="status-toast" role="status" aria-live="polite" class="${S.toast ? '' : 'hidden'} fixed bottom-20 md:bottom-5 right-4 z-40 max-w-sm rounded-ctl bg-dark-surface text-dark-ink px-3.5 py-2.5 text-xs font-medium border border-dark-line">${esc(S.toast)}</div>
+          <div id="status-toast" role="status" aria-live="polite" class="${S.toast ? '' : 'hidden'} fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-28 z-40 max-w-sm rounded-ctl bg-dark-surface text-dark-ink px-3.5 py-2.5 text-xs font-medium border border-dark-line">${esc(S.toast)}</div>
         </div>
       </div>
 
@@ -3283,7 +3302,7 @@
         ${TABS.map(([k, l, ic]) => {
           const on = S.view === k || (k === 'more' && MORE_GROUP.includes(S.view));
           return `<a href="#${k}" ${on ? 'aria-current="page"' : ''} class="flex flex-col items-center justify-center gap-0.5 h-15 text-xs ${on ? 'text-dark-ink font-semibold' : 'text-dark-mute'}">
-            <span class="relative ${on ? 'text-brand-emerald-bright' : ''}">${icon(ic, 'w-5 h-5', 20)}${on ? '<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3.5 h-[2px] rounded-full bg-brand-emerald-bright" aria-hidden="true"></span>' : ''}</span>
+            <span class="relative ${on ? 'text-brand-orange-bright' : ''}">${icon(ic, 'w-5 h-5', 20)}${on ? '<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3.5 h-[2px] rounded-full bg-brand-orange-bright" aria-hidden="true"></span>' : ''}</span>
             <span class="mt-1">${l}</span>
           </a>`;
         }).join('')}
