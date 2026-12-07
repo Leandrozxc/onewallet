@@ -101,7 +101,7 @@ function setupDOMEnvironment() {
     (winListeners[type] ||= []).push(fn);
   };
 
-  for (const mod of ['../src/money.js', '../src/domain.js', '../src/alert-parser.js', '../src/vault-cloud.js', '../src/cards.js', '../src/app.js']) {
+  for (const mod of ['../src/money.js', '../src/domain.js', '../src/alert-parser.js', '../src/vault-cloud.js', '../src/cards.js', '../src/companion.js', '../src/app.js']) {
     delete require.cache[require.resolve(mod)];
   }
 
@@ -115,6 +115,7 @@ function setupDOMEnvironment() {
   require('../src/domain.js');
   require('../src/alert-parser.js');
   require('../src/cards.js');
+  require('../src/companion.js');
   require('../src/app.js');
 
   function clickAction(action, dataset = {}) {

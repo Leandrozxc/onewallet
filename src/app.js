@@ -11,6 +11,7 @@
   const Parser = global.OWParser;
   const Vault = global.OWVault;
   const Cards = global.OWCards;
+  const Companion = global.OWCompanion;
 
   const { peso, signed } = Money;
   const { CATEGORIES } = Domain;
@@ -134,6 +135,10 @@
       revealed: {},
       flipped: {},
       copiedId: 0,
+      // Ollie AI companion UI state (session-only chat, optional savings goal)
+      companionOpen: false,
+      companionMsgs: [],
+      savingsGoal: { name: 'Emergency Buffer', target: 5000 },
       // Domain collections
       budgets: {},
       w: [],
@@ -1994,7 +1999,21 @@
       'Reset all local workspaces & demo data?',
       `<p class="text-sm text-ink-2">This clears all locally stored accounts in this browser and restores the fresh Demo workspace. This action cannot be undone.</p>`,
       `${cancelBtn}<button type="button" data-action="exec-reset-all" data-autofocus class="${C.btnDanger}">Reset browser data</button>`
-    )
+    ),
+
+    goal: () => {
+      const g = S.savingsGoal || { name: 'Emergency Buffer', target: 5000 };
+      return dialogShell(
+        'Savings goal milestone',
+        `<div class="flex items-center gap-3 p-3 rounded-card bg-paper border border-line mb-4">
+          ${Companion ? Companion.renderOllie('happy', { size: 42 }) : ''}
+          <p class="text-xs text-ink-2 leading-relaxed">Set a realistic target you want to build toward. Ollie tracks your progress against your real free balance after bills.</p>
+        </div>
+        ${field('goal-name', 'Goal name', `<input ${inputAttrs('goal-name')} placeholder="e.g. Emergency Buffer" value="${draft('goal-name', g.name)}" data-autofocus>`)}
+        ${field('goal-target', 'Target amount (₱)', `<input ${inputAttrs('goal-target')} type="number" inputmode="decimal" step="0.01" min="0" placeholder="5000.00" value="${draft('goal-target', g.target)}">`)}`,
+        `${cancelBtn}<button type="button" data-action="save-goal" class="${C.btn}">Save goal</button>`
+      );
+    }
   };
 
   /* ---------- Views ---------- */
@@ -2055,6 +2074,12 @@
                   <div><dt class="font-semibold text-dark-ink">Centavo Exact</dt><dd class="text-dark-mute">Fixed-point PH math</dd></div>
                   <div><dt class="font-semibold text-dark-ink">Supabase RLS</dt><dd class="text-dark-mute">Transactional sync</dd></div>
                 </dl>
+
+                ${Companion ? `
+                  <div class="mt-4 pt-3.5 border-t border-dark-line flex items-center gap-3">
+                    ${Companion.renderOllie('waving', { size: 40, dark: true })}
+                    <p class="text-xs text-dark-mute leading-relaxed"><strong class="font-semibold text-dark-ink">Meet Ollie</strong> — your private, on-device financial companion for daily pacing, bills, and calmer money habits.</p>
+                  </div>` : ''}
               </div>
             </section>
 
@@ -2215,6 +2240,21 @@
           </div>
         </section>
 
+        ${Companion ? (() => {
+          const brief = Companion.buildDashboardBrief(S, today);
+          return `<section class="${C.card} p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5" aria-label="Ollie companion insight">
+            <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+              ${Companion.renderOllie(brief.expression, { size: 48 })}
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-mute">${esc(brief.greeting)} · Ollie</p>
+                <p class="text-sm font-semibold text-ink mt-0.5">${esc(brief.headline)}</p>
+                <p class="text-xs text-ink-2 mt-0.5 leading-relaxed">${esc(brief.detail)}</p>
+              </div>
+            </div>
+            <button type="button" data-action="ask-companion" data-prompt="${esc(brief.prompt)}" class="${C.btn2} shrink-0 h-9 px-3.5 text-xs">Ask Ollie →</button>
+          </section>`;
+        })() : ''}
+
         <div class="grid gap-4 lg:grid-cols-[1.28fr_1fr] items-stretch">
           <section class="${C.card} p-4 sm:p-5 flex flex-col justify-between h-full">
             <div>
@@ -2352,8 +2392,10 @@
           <span class="tnum text-[13px] font-medium text-mute">${anyRevealed ? 'Card info revealed · Auto-masks on blur' : 'All card numbers masked'}</span>
         </div>
 
-        ${!len ? `<div class="${C.card} p-8 text-center">
-          <p class="${C.meta} mb-3">No wallets or cards in this workspace yet.</p>
+        ${!len ? `<div class="${C.card} p-8 text-center flex flex-col items-center">
+          ${Companion ? Companion.renderOllie('waving', { size: 64, cls: 'mb-3' }) : ''}
+          <p class="text-sm font-semibold text-ink mb-1">Let’s add your first wallet or card</p>
+          <p class="${C.meta} mb-4 max-w-sm">Once you add a bank account, e-wallet, or cash balance, Ollie can help you track your safe-to-spend pace.</p>
           <button type="button" data-action="open-modal" data-modal="wallet" class="${C.btn}">${icon(I.plus, 'w-4 h-4', 16)}Add first wallet or card</button>
         </div>` : !isGrid ? `
           <section class="mb-5" aria-label="Card folio carousel" data-carousel-keys tabindex="0">
@@ -2682,6 +2724,28 @@
           </div>
         </div>
 
+        ${Companion && S.savingsGoal && S.savingsGoal.target > 0 ? (() => {
+          const saved = Math.max(0, runway.safeToSpend);
+          const pct = Math.min(100, Money.pctShare(saved, S.savingsGoal.target));
+          const reached = pct >= 100;
+          return `<section class="${C.card} p-4 sm:p-5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="Savings milestone">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              ${Companion.renderOllie(reached ? 'happy' : 'friendly', { size: 48 })}
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                  <h2 class="text-sm font-semibold text-ink">${esc(S.savingsGoal.name)} ${reached ? '· Milestone reached!' : ''}</h2>
+                  <span class="tnum text-xs text-mute"><strong class="text-ink font-semibold">${peso(saved)}</strong> / ${peso(S.savingsGoal.target)} (${pct}%)</span>
+                </div>
+                <div class="h-2 rounded-full bg-track overflow-hidden">
+                  <span class="block h-full rounded-full ${reached ? 'bg-gain' : 'bg-brand-primary'}" style="width:${pct}%"></span>
+                </div>
+                <p class="text-xs text-mute mt-1.5">${reached ? 'Nice work—your free balance after bills meets your goal.' : `${peso(Math.max(0, S.savingsGoal.target - saved))} more in free balance to reach this target.`}</p>
+              </div>
+            </div>
+            <button type="button" data-action="open-modal" data-modal="goal" class="${C.btn2} h-9 px-3 text-xs shrink-0">Edit goal</button>
+          </section>`;
+        })() : ''}
+
         <div class="grid gap-4 lg:grid-cols-2 items-start mb-4">
           <section class="${C.card} p-5">
             ${cardHead('Money in vs. money out')}
@@ -2931,6 +2995,111 @@
     (firstErr || modalRoot.querySelector('[data-autofocus]') || modalRoot.querySelector('[role="dialog"] button'))?.focus();
   }
 
+  function askCompanion(promptText) {
+    if (!Companion) return;
+    const q = String(promptText || '').trim();
+    if (!q) return;
+    const res = Companion.reply(q, S, getToday());
+    S.companionMsgs = [
+      ...(S.companionMsgs || []).slice(-14),
+      { role: 'user', text: q },
+      { role: 'ollie', text: res.text, expression: res.expression, basis: res.basis }
+    ];
+    S.companionOpen = true;
+    R();
+    const list = document.getElementById('companion-log');
+    if (list) list.scrollTop = list.scrollHeight;
+  }
+
+  function saveSavingsGoal() {
+    const name = val('goal-name') || 'Emergency Buffer';
+    const targetRaw = Number(val('goal-target'));
+    if (!Number.isFinite(targetRaw) || targetRaw < 0) {
+      S.errors = { 'goal-target': 'Enter a valid non-negative target amount.' };
+      renderModal();
+      return;
+    }
+    S.savingsGoal = { name: name.slice(0, 48), target: Number(targetRaw.toFixed(2)) };
+    closeModal();
+    R();
+    showToast(`Savings goal updated: ${S.savingsGoal.name}`);
+  }
+
+  function renderCompanionWidget() {
+    if (!Companion || !S.authenticated) return '';
+    const msgs = S.companionMsgs || [];
+    const lastOllie = [...msgs].reverse().find(m => m.role === 'ollie');
+    const expr = lastOllie ? lastOllie.expression : 'friendly';
+    const brief = Companion.buildDashboardBrief(S, getToday());
+
+    return `
+      <div class="fixed bottom-20 md:bottom-5 right-4 z-30">
+        <button type="button" data-action="open-companion" aria-label="Open Ollie financial companion" class="inline-flex items-center gap-2 pl-1.5 pr-3.5 h-11 rounded-full bg-dark-surface text-dark-ink border border-dark-line hover:bg-dark-elevated active:scale-[0.97] transition-[transform,background-color] duration-150 cursor-pointer">
+          ${Companion.renderOllie(brief.expression, { size: 32, dark: true })}
+          <span class="text-xs font-semibold tracking-[-0.01em]">Ask Ollie</span>
+        </button>
+      </div>
+
+      ${S.companionOpen ? `
+        <div data-companion-backdrop class="fixed inset-0 z-50 bg-ink/40 flex justify-end">
+          <aside role="dialog" aria-modal="true" aria-label="Ollie Financial Companion" data-companion-panel class="dialog-in w-full sm:w-[410px] h-dvh bg-card border-l border-line flex flex-col">
+            <div class="bg-dark-surface text-dark-ink border-b border-dark-line shrink-0">
+              <div class="h-1 w-full flex" aria-hidden="true">
+                <span class="block h-full w-2/3 bg-brand-emerald-bright"></span>
+                <span class="block h-full w-1/3 bg-brand-amber-bright"></span>
+              </div>
+              <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${Companion.renderOllie(expr, { size: 42, dark: true })}
+                  <div class="min-w-0">
+                    <h2 class="text-sm font-semibold text-dark-ink leading-tight">Ollie · Financial Companion</h2>
+                    <p class="text-xs text-dark-mute leading-tight mt-0.5">100% local · grounded in your real data</p>
+                  </div>
+                </div>
+                <button type="button" data-action="close-companion" aria-label="Close companion" class="inline-flex items-center justify-center w-9 h-9 rounded-ctl text-dark-mute hover:text-dark-ink hover:bg-dark-elevated cursor-pointer">${icon(I.close, 'w-4 h-4', 16)}</button>
+              </div>
+            </div>
+
+            <div id="companion-log" class="flex-1 overflow-y-auto p-4 space-y-3 bg-paper">
+              <div class="flex items-start gap-2.5">
+                ${Companion.renderOllie(brief.expression, { size: 30 })}
+                <div class="rounded-card bg-card border border-line p-3 text-sm text-ink max-w-[85%]">
+                  <p class="font-medium text-ink">${esc(brief.headline)}</p>
+                  <p class="text-xs text-ink-2 mt-1 leading-relaxed">${esc(brief.detail)}</p>
+                  <p class="text-[11px] text-mute mt-2 pt-1.5 border-t border-line">Source: Actual recorded workspace data</p>
+                </div>
+              </div>
+
+              ${msgs.map(m => m.role === 'user' ? `
+                <div class="flex justify-end">
+                  <div class="rounded-card bg-dark-surface text-dark-ink px-3.5 py-2.5 text-sm max-w-[82%]">${esc(m.text)}</div>
+                </div>
+              ` : `
+                <div class="flex items-start gap-2.5">
+                  ${Companion.renderOllie(m.expression || 'friendly', { size: 30 })}
+                  <div class="rounded-card bg-card border border-line p-3 text-sm text-ink max-w-[85%]">
+                    <p class="leading-relaxed">${esc(m.text)}</p>
+                    ${m.basis ? `<p class="text-[11px] text-mute mt-2 pt-1.5 border-t border-line">Source: ${esc(m.basis)}</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="p-3 border-t border-line bg-card shrink-0 space-y-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <div class="flex flex-wrap gap-1.5">
+                ${Companion.QUICK_PROMPTS.slice(0, 4).map(qp => `<button type="button" data-action="ask-companion" data-prompt="${esc(qp)}" class="text-xs px-2.5 py-1 rounded-full bg-paper border border-line text-ink-2 hover:text-ink hover:border-ink/40 cursor-pointer">${esc(qp)}</button>`).join('')}
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="companion-input" class="sr-only">Ask Ollie a financial question</label>
+                <input id="companion-input" type="text" class="${C.input} flex-1 text-sm" placeholder="Ask about spending, bills, or “Can I afford ₱500?”">
+                <button type="button" data-action="send-companion" class="${C.btn} px-3.5 shrink-0">Send</button>
+              </div>
+            </div>
+          </aside>
+        </div>` : ''}
+    `;
+  }
+
   function R() {
     const shell = document.getElementById('shell-root') || document.getElementById('app');
     if (!shell) return;
@@ -3018,16 +3187,22 @@
             <span class="mt-1">${l}</span>
           </a>`;
         }).join('')}
-      </nav>`;
+      </nav>
+      ${renderCompanionWidget()}`;
 
     renderModal();
   }
 
   /* ---------- Delegated Event System (Zero Inline JS Handlers) ---------- */
   function handleActionClick(e) {
-    // Backdrop click closes modal
+    // Backdrop click closes modal or companion drawer
     if (e.target?.hasAttribute?.('data-modal-backdrop')) {
       closeModal();
+      return;
+    }
+    if (e.target?.hasAttribute?.('data-companion-backdrop')) {
+      S.companionOpen = false;
+      R();
       return;
     }
 
@@ -3159,6 +3334,26 @@
       case 'save-budgets':
         saveBudgets();
         break;
+      case 'save-goal':
+        saveSavingsGoal();
+        break;
+      case 'open-companion':
+        S.companionOpen = true;
+        R();
+        document.getElementById('companion-input')?.focus();
+        break;
+      case 'close-companion':
+        S.companionOpen = false;
+        R();
+        break;
+      case 'ask-companion':
+        askCompanion(el.dataset.prompt || '');
+        break;
+      case 'send-companion': {
+        const q = val('companion-input');
+        if (q) askCompanion(q);
+        break;
+      }
       case 'save-supabase':
         saveSupabaseSettings();
         break;
@@ -3396,6 +3591,18 @@
     // Keyboard: card flip Enter/Space, carousel arrows, roving tablist/radiogroup, modal Escape & Tab trap
     window.addEventListener('keydown', e => {
       if (!S.modal) {
+        if (S.companionOpen && e.key === 'Escape') {
+          e.preventDefault();
+          S.companionOpen = false;
+          R();
+          return;
+        }
+        if (S.companionOpen && e.key === 'Enter' && e.target?.id === 'companion-input') {
+          e.preventDefault();
+          const q = val('companion-input');
+          if (q) askCompanion(q);
+          return;
+        }
         // Flip focused card with Enter or Space
         const flipEl = e.target?.closest?.('[data-flip-id][role="button"]');
         if (flipEl && (e.key === 'Enter' || e.key === ' ')) {
