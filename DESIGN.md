@@ -1,12 +1,24 @@
 ---
 name: One Wallet
-description: Achromatic passbook ledger and client-encrypted Philippine bank card vault
+description: Brand-forward fintech passbook ledger and client-encrypted Philippine bank card vault
 colors:
-  paper: "#F6F7F9"
+  brand-primary: "#15803D"
+  brand-primary-hover: "#166534"
+  brand-secondary: "#0F172A"
+  brand-accent: "#D97706"
+  brand-emerald-bright: "#22C55E"
+  brand-amber-bright: "#F59E0B"
+  dark-bg: "#0B1220"
+  dark-surface: "#0F172A"
+  dark-elevated: "#17223B"
+  dark-line: "#23314E"
+  dark-ink: "#F8FAFC"
+  dark-mute: "#94A3B8"
+  paper: "#F3F5F8"
   card: "#FFFFFF"
-  subtle: "#F1F3F6"
-  line: "#E2E6ED"
-  track: "#E5E9F0"
+  subtle: "#EAEFF5"
+  line: "#DCE3EC"
+  track: "#E2E8F0"
   scrollbar: "#CBD5E1"
   selection: "#DBEAFE"
   ink: "#0F172A"

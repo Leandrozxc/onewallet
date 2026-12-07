@@ -27,12 +27,12 @@
   const icon = (d, cls = 'w-5 h-5', sz = 18) =>
     `<svg width="${sz}" height="${sz}" class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
-  const brandLockup = (sub = 'Passbook & Card Vault') => `
+  const brandLockup = (sub = 'Passbook & Card Vault', dark = false) => `
     <span class="inline-flex items-center gap-2.5">
-      ${Cards.brandLogo('h-8 w-auto', 32)}
+      ${Cards.brandLogo('h-8 w-auto', 32, dark)}
       <span class="flex flex-col text-left">
-        <span class="text-base font-semibold tracking-[-0.015em] text-ink leading-tight">One Wallet</span>
-        ${sub ? `<span class="text-[13px] text-mute leading-tight">${esc(sub)}</span>` : ''}
+        <span class="text-base font-semibold tracking-[-0.015em] ${dark ? 'text-dark-ink' : 'text-ink'} leading-tight">One Wallet</span>
+        ${sub ? `<span class="text-xs ${dark ? 'text-dark-mute' : 'text-mute'} leading-tight">${esc(sub)}</span>` : ''}
       </span>
     </span>`;
 
@@ -64,16 +64,17 @@
     alert: '<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>'
   };
 
-  /* ---------- Passbook Design Vocabulary (Preserving DESIGN.md) ---------- */
+  /* ---------- Brand-Forward Passbook Design Vocabulary ---------- */
   const C = {
     card: 'bg-card border border-line rounded-card',
-    btn: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-ink text-card text-sm font-medium hover:bg-ink-2 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,background-color,opacity] duration-100 cursor-pointer',
+    cardDark: 'bg-dark-surface text-dark-ink border border-dark-line rounded-card',
+    btn: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-brand-primary text-white text-sm font-medium hover:bg-brand-primary-hover active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,background-color,opacity] duration-100 cursor-pointer',
     btn2: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-card text-ink border border-line text-sm font-medium hover:bg-subtle hover:border-ink/30 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,background-color,border-color,opacity] duration-100 cursor-pointer',
     btnDanger: 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-ctl bg-alert text-card text-sm font-medium hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none transition-[transform,opacity] duration-100 cursor-pointer',
     link: 'text-sm font-medium text-ink-2 hover:text-ink underline-offset-4 hover:underline cursor-pointer',
     iconBtn: 'inline-flex items-center justify-center w-9 h-9 max-sm:w-11 max-sm:h-11 touch-target rounded-ctl text-mute hover:text-ink hover:bg-subtle cursor-pointer',
     label: 'block text-sm font-medium text-ink mb-1.5',
-    input: 'w-full h-10 px-3 rounded-ctl bg-card border border-line text-[15px] text-ink placeholder:text-mute focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink aria-[invalid=true]:border-alert aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-alert',
+    input: 'w-full h-10 px-3 rounded-ctl bg-card border border-line text-[15px] text-ink placeholder:text-mute focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary aria-[invalid=true]:border-alert aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-alert',
     cardTitle: 'text-base font-semibold text-ink tracking-[-0.01em]',
     meta: 'text-xs text-mute',
     h1: 'text-[22px] md:text-[24px] leading-tight font-semibold text-ink tracking-[-0.015em] text-balance'
@@ -1092,7 +1093,7 @@
       btn.setAttribute('aria-pressed', String(on));
       const bar = btn.querySelector('[data-dot-bar]');
       if (bar) {
-        bar.className = `block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${on ? 'scale-x-100 bg-ink' : 'scale-x-50 bg-track'}`;
+        bar.className = `block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${on ? 'scale-x-100 bg-brand-primary' : 'scale-x-50 bg-track'}`;
       }
     });
     const sum = document.getElementById('carousel-summary');
@@ -2008,58 +2009,70 @@
       const pdShort = Domain.formatShortDate(previewRunway.paydayISO, today);
 
       return `
-        <main id="main" class="min-h-dvh flex items-center justify-center p-4 md:p-8">
-          <div class="w-full max-w-[1140px] grid gap-5 lg:grid-cols-[1.14fr_1fr] items-stretch">
-            <section class="${C.card} p-5 sm:p-6 flex flex-col justify-between">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-line">
-                  ${brandLockup('Passbook & Encrypted Card Vault')}
-                  <span class="tnum text-[13px] font-medium px-3 py-1 rounded-full bg-subtle text-ink-2">Next payday · ${esc(pdShort)} (${previewRunway.daysLeft}d)</span>
-                </div>
-
-                <h1 class="${C.h1} mb-2">Know what you can safely spend today.</h1>
-                <p class="text-sm text-ink-2 mb-5">One Wallet unifies Philippine bank cards and digital wallets into an achromatic passbook ledger, quarantines bills due before payday, and encrypts card credentials client-side with AES-256-GCM.</p>
-
-                <div data-ui class="rounded-card border border-line bg-paper p-4 mb-4">
-                  <div class="flex items-center justify-between text-[13px] text-ink-2 mb-1">
-                    <span class="inline-flex items-center gap-1.5 font-semibold text-ink"><span class="w-2 h-2 rounded-full bg-gain"></span>Daily safe-to-spend passbook</span>
-                    <span class="tnum text-mute">15th & 30th cycle</span>
-                  </div>
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 my-1">
-                    <p class="tnum text-[24px] font-semibold tracking-[-0.02em] text-ink whitespace-nowrap">₱183.40 <span class="text-[13px] font-normal text-mute">/ day</span></p>
-                    <span class="tnum text-[13px] text-ink-2">₱2,751.00 free · ₱1,499.00 bills set aside</span>
-                  </div>
-                  <div class="h-2 rounded-full bg-track overflow-hidden flex gap-0.5 mt-2" aria-hidden="true">
-                    <span class="block h-full bg-gain" style="width:65%"></span>
-                    <span class="block h-full bg-marigold" style="width:35%"></span>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                  ${Cards.renderCardFace({ style: 'gcash', n: 'GCash' }, { mini: true })}
-                  ${Cards.renderCardFace({ style: 'bpi-plat', n: 'BPI' }, { mini: true })}
-                </div>
+        <main id="main" class="min-h-dvh bg-paper flex items-center justify-center p-4 md:p-8">
+          <div class="w-full max-w-[1140px] grid gap-5 lg:grid-cols-[1.14fr_1fr] items-center">
+            <section class="${C.cardDark} overflow-hidden flex flex-col justify-between">
+              <div class="h-1 w-full flex" aria-hidden="true">
+                <span class="block h-full w-2/3 bg-brand-emerald-bright"></span>
+                <span class="block h-full w-1/3 bg-brand-amber-bright"></span>
               </div>
+              <div class="p-5 sm:p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-dark-line">
+                    ${brandLockup('Passbook & Encrypted Card Vault', true)}
+                    <span class="tnum text-[13px] font-medium px-3 py-1 rounded-full bg-dark-elevated border border-dark-line text-dark-ink inline-flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-brand-amber-bright" aria-hidden="true"></span>
+                      Next payday · ${esc(pdShort)} (${previewRunway.daysLeft}d)
+                    </span>
+                  </div>
 
-              <dl class="grid grid-cols-3 gap-3 pt-4 mt-5 border-t border-line text-[13px]">
-                <div><dt class="font-semibold text-ink">AES-256-GCM</dt><dd class="text-mute">Zero-knowledge vault</dd></div>
-                <div><dt class="font-semibold text-ink">Centavo Exact</dt><dd class="text-mute">Fixed-point PH math</dd></div>
-                <div><dt class="font-semibold text-ink">Supabase RLS</dt><dd class="text-mute">Transactional sync</dd></div>
-              </dl>
+                  <h1 class="text-[22px] md:text-[24px] leading-tight font-semibold tracking-[-0.02em] text-dark-ink text-balance mb-2">Know what you can safely spend today.</h1>
+                  <p class="text-sm text-dark-mute mb-5 leading-relaxed">One Wallet unifies Philippine bank cards and digital wallets into one passbook ledger, quarantines bills due before payday, and encrypts card credentials client-side with AES-256-GCM.</p>
+
+                  <div data-ui class="rounded-card border border-dark-line bg-dark-elevated p-4 mb-4">
+                    <div class="flex items-center justify-between text-[13px] text-dark-mute mb-1">
+                      <span class="inline-flex items-center gap-1.5 font-semibold text-dark-ink"><span class="w-2 h-2 rounded-full bg-brand-emerald-bright"></span>Daily safe-to-spend passbook</span>
+                      <span class="tnum text-dark-mute">15th & 30th cycle</span>
+                    </div>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 my-1">
+                      <p class="tnum text-[24px] font-semibold tracking-[-0.02em] text-dark-ink whitespace-nowrap">₱183.40 <span class="text-[13px] font-normal text-dark-mute">/ day</span></p>
+                      <span class="tnum text-[13px] text-dark-mute"><strong class="font-medium text-brand-emerald-bright">₱2,751.00</strong> free · <strong class="font-medium text-brand-amber-bright">₱1,499.00</strong> bills</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-dark-bg overflow-hidden flex gap-0.5 mt-2.5" aria-hidden="true">
+                      <span class="block h-full bg-brand-emerald-bright" style="width:65%"></span>
+                      <span class="block h-full bg-brand-amber-bright" style="width:35%"></span>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    ${Cards.renderCardFace({ style: 'gcash', n: 'GCash' }, { mini: true })}
+                    ${Cards.renderCardFace({ style: 'bpi-plat', n: 'BPI' }, { mini: true })}
+                  </div>
+                </div>
+
+                <dl class="grid grid-cols-3 gap-3 pt-4 mt-5 border-t border-dark-line text-[13px]">
+                  <div><dt class="font-semibold text-dark-ink">AES-256-GCM</dt><dd class="text-dark-mute">Zero-knowledge vault</dd></div>
+                  <div><dt class="font-semibold text-dark-ink">Centavo Exact</dt><dd class="text-dark-mute">Fixed-point PH math</dd></div>
+                  <div><dt class="font-semibold text-dark-ink">Supabase RLS</dt><dd class="text-dark-mute">Transactional sync</dd></div>
+                </dl>
+              </div>
             </section>
 
-            <section class="${C.card} p-5 sm:p-6 flex flex-col justify-between">
+            <section class="${C.card} p-5 sm:p-7 flex flex-col gap-5">
               <div>
                 <div class="flex items-center justify-between pb-4 mb-4 border-b border-line">
-                  <h2 class="${C.cardTitle}">Workspace access</h2>
+                  <div class="flex items-center gap-2">
+                    ${Cards.brandLogo('h-6 w-auto lg:hidden', 24)}
+                    <h2 class="${C.cardTitle}">Workspace access</h2>
+                  </div>
                   <button type="button" data-action="open-modal" data-modal="supabase" class="${C.link} text-[13px] inline-flex items-center gap-1 touch-pill">
                     ${icon(I.cloud, 'w-3.5 h-3.5', 14)}${sbConnected ? 'Cloud endpoint ready' : 'Configure Cloud'}
                   </button>
                 </div>
 
                 <div role="tablist" aria-label="Account access" class="grid grid-cols-2 gap-1 p-1 rounded-ctl bg-subtle mb-4">
-                  <button type="button" id="tab-signin" role="tab" data-action="switch-auth-tab" data-tab="signin" aria-selected="${!isSignup}" aria-controls="auth-tabpanel" tabindex="${!isSignup ? '0' : '-1'}" class="h-9 max-sm:h-10 rounded-[6px] text-sm font-medium cursor-pointer ${!isSignup ? 'bg-card text-ink font-semibold' : 'text-ink-2 hover:text-ink'}">Sign in</button>
-                  <button type="button" id="tab-signup" role="tab" data-action="switch-auth-tab" data-tab="signup" aria-selected="${isSignup}" aria-controls="auth-tabpanel" tabindex="${isSignup ? '0' : '-1'}" class="h-9 max-sm:h-10 rounded-[6px] text-sm font-medium cursor-pointer ${isSignup ? 'bg-card text-ink font-semibold' : 'text-ink-2 hover:text-ink'}">Create account</button>
+                  <button type="button" id="tab-signin" role="tab" data-action="switch-auth-tab" data-tab="signin" aria-selected="${!isSignup}" aria-controls="auth-tabpanel" tabindex="${!isSignup ? '0' : '-1'}" class="h-9 max-sm:h-10 rounded-[6px] text-sm font-medium cursor-pointer ${!isSignup ? 'bg-dark-surface text-dark-ink font-semibold' : 'text-ink-2 hover:text-ink'}">Sign in</button>
+                  <button type="button" id="tab-signup" role="tab" data-action="switch-auth-tab" data-tab="signup" aria-selected="${isSignup}" aria-controls="auth-tabpanel" tabindex="${isSignup ? '0' : '-1'}" class="h-9 max-sm:h-10 rounded-[6px] text-sm font-medium cursor-pointer ${isSignup ? 'bg-dark-surface text-dark-ink font-semibold' : 'text-ink-2 hover:text-ink'}">Create account</button>
                 </div>
 
                 <div id="auth-tabpanel" role="tabpanel" aria-labelledby="${!isSignup ? 'tab-signin' : 'tab-signup'}">
@@ -2148,52 +2161,56 @@
             <button type="button" data-action="open-modal" data-modal="payday" class="${C.link} text-xs font-semibold">Update payday →</button>
           </div>` : ''}
 
-        <section class="${C.card} border-l-[3px] ${borderColor} p-5 mb-5" aria-labelledby="runway-label">
-          <div class="grid gap-6 lg:grid-cols-[1.28fr_1fr] items-center">
+        <section class="${C.cardDark} overflow-hidden mb-5" aria-labelledby="runway-label">
+          <div class="h-1 w-full flex" aria-hidden="true">
+            <span class="block h-full ${isShortfall ? 'bg-alert' : 'bg-brand-emerald-bright'}" style="width:${isShortfall ? 100 : Math.max(12, freePct)}%"></span>
+            ${isShortfall ? '' : `<span class="block h-full bg-brand-amber-bright" style="width:${Math.max(12, 100 - Math.max(12, freePct))}%"></span>`}
+          </div>
+          <div class="p-5 md:p-6 grid gap-6 lg:grid-cols-[1.28fr_1fr] items-center">
             <div>
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="w-2 h-2 rounded-full ${dotColor}" aria-hidden="true"></span>
-                <p id="runway-label" class="text-sm font-semibold text-ink">Daily spending allowance</p>
-                <span class="tnum text-xs text-mute">· ${r.isPaydayToday ? `Payday today · Next ${esc(pdShort)} (${r.daysLeft}d)` : `${r.daysLeft} day${r.daysLeft === 1 ? '' : 's'} until ${esc(pdShort)}`}</span>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="w-2 h-2 rounded-full ${isShortfall ? 'bg-alert' : r.status === 'over-daily' ? 'bg-brand-amber-bright' : 'bg-brand-emerald-bright'}" aria-hidden="true"></span>
+                <p id="runway-label" class="text-sm font-semibold text-dark-ink">Daily spending allowance</p>
+                <span class="tnum text-xs font-medium px-2 py-0.5 rounded-full bg-dark-elevated border border-dark-line text-dark-mute">${r.isPaydayToday ? `Payday today · Next ${esc(pdShort)} (${r.daysLeft}d)` : `${r.daysLeft} day${r.daysLeft === 1 ? '' : 's'} until ${esc(pdShort)}`}</span>
               </div>
 
-              <div class="flex items-baseline gap-2 my-1">
-                <p class="tnum text-[38px] md:text-[42px] leading-[1.08] font-semibold tracking-[-0.025em] ${isShortfall ? 'text-alert' : 'text-ink'}">${peso(r.dailyAllowance)}</p>
-                <span class="text-sm text-mute font-medium">/ day</span>
+              <div class="flex items-baseline gap-2 my-1.5">
+                <p class="tnum text-[38px] md:text-[42px] leading-[1.08] font-semibold tracking-[-0.025em] ${isShortfall ? 'text-brand-amber-bright' : 'text-dark-ink'}">${peso(r.dailyAllowance)}</p>
+                <span class="text-sm text-dark-mute font-medium">/ day</span>
               </div>
 
               ${isShortfall ? `
-                <p class="text-sm text-alert font-medium mb-4">Reserved bills exceed wallet funds by <span class="tnum font-semibold">${peso(r.billShortfall)}</span>. Top up a wallet or review upcoming bills before spending.</p>
+                <p class="text-sm text-brand-amber-bright font-medium mb-4">Reserved bills exceed wallet funds by <span class="tnum font-semibold">${peso(r.billShortfall)}</span>. Top up a wallet or review upcoming bills before spending.</p>
               ` : `
-                <p class="text-sm text-ink-2 mb-4 tnum">
-                  Spent today: <strong class="font-semibold text-ink">${peso(r.spentToday)}</strong>
+                <p class="text-sm text-dark-mute mb-4 tnum">
+                  Spent today: <strong class="font-semibold text-dark-ink">${peso(r.spentToday)}</strong>
                   ${Money.toCents(r.dailyAllowance) > 0
                     ? (Money.toCents(r.remainingToday) >= 0
-                        ? ` · <span class="text-gain font-medium">${peso(r.remainingToday)} left in today’s allowance</span>`
-                        : ` · <span class="text-marigold font-medium">${peso(Math.abs(r.remainingToday))} over today’s pace</span>`)
+                        ? ` · <span class="text-brand-emerald-bright font-medium">${peso(r.remainingToday)} left in today’s allowance</span>`
+                        : ` · <span class="text-brand-amber-bright font-medium">${peso(Math.abs(r.remainingToday))} over today’s pace</span>`)
                     : ''}
                 </p>
               `}
 
               <div>
-                <div class="flex justify-between text-xs text-ink-2 mb-1.5 tnum">
-                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gain" aria-hidden="true"></span>Safe to spend · ${freePct}%</span>
-                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full ${isShortfall ? 'bg-alert' : 'bg-marigold'}" aria-hidden="true"></span>Bills quarantined · ${isShortfall ? '>100%' : `${resPct}%`}</span>
+                <div class="flex flex-wrap justify-between gap-2 text-xs text-dark-mute mb-1.5 tnum">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-brand-emerald-bright" aria-hidden="true"></span>Safe to spend · ${freePct}%</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full ${isShortfall ? 'bg-alert' : 'bg-brand-amber-bright'}" aria-hidden="true"></span>Bills quarantined · ${isShortfall ? '>100%' : `${resPct}%`}</span>
                 </div>
-                <div class="h-2.5 rounded-full bg-track overflow-hidden flex gap-0.5" role="img" aria-label="${freePct}% safe to spend, ${resPct}% quarantined for bills">
-                  <span class="block h-full bg-gain" style="width:${freePct}%"></span>
-                  <span class="block h-full ${isShortfall ? 'bg-alert' : 'bg-marigold'}" style="width:${resPct}%"></span>
+                <div class="h-2.5 rounded-full bg-dark-bg overflow-hidden flex gap-0.5" role="img" aria-label="${freePct}% safe to spend, ${resPct}% quarantined for bills">
+                  <span class="block h-full bg-brand-emerald-bright" style="width:${freePct}%"></span>
+                  <span class="block h-full ${isShortfall ? 'bg-alert' : 'bg-brand-amber-bright'}" style="width:${resPct}%"></span>
                 </div>
               </div>
             </div>
 
-            <dl class="tnum text-sm max-lg:border-t max-lg:pt-4 lg:border-l border-line lg:pl-6 space-y-2.5">
-              <div class="flex justify-between gap-2"><dt class="text-ink-2">Total across ${S.w.length} wallet${S.w.length === 1 ? '' : 's'}</dt><dd class="font-medium ${Money.toCents(r.totalBalance) < 0 ? 'text-alert' : 'text-ink'}">${Money.toCents(r.totalBalance) < 0 ? '− ' + peso(r.totalBalance) : peso(r.totalBalance)}</dd></div>
-              <div class="flex justify-between gap-2 border-b border-line pb-2.5"><dt class="text-ink-2">Quarantined (${nb} bill${nb === 1 ? '' : 's'})</dt><dd class="font-medium text-marigold">− ${peso(r.reservedBills)}</dd></div>
+            <dl class="tnum text-sm rounded-card bg-dark-elevated border border-dark-line p-4 space-y-2.5">
+              <div class="flex justify-between gap-2"><dt class="text-dark-mute">Total across ${S.w.length} wallet${S.w.length === 1 ? '' : 's'}</dt><dd class="font-medium ${Money.toCents(r.totalBalance) < 0 ? 'text-brand-amber-bright' : 'text-dark-ink'}">${Money.toCents(r.totalBalance) < 0 ? '− ' + peso(r.totalBalance) : peso(r.totalBalance)}</dd></div>
+              <div class="flex justify-between gap-2 border-b border-dark-line pb-2.5"><dt class="text-dark-mute">Quarantined (${nb} bill${nb === 1 ? '' : 's'})</dt><dd class="font-medium text-brand-amber-bright">− ${peso(r.reservedBills)}</dd></div>
               ${isShortfall
-                ? `<div class="flex justify-between gap-2 pt-0.5"><dt class="text-alert font-medium">Bill coverage shortfall</dt><dd class="font-semibold text-alert">− ${peso(r.billShortfall)}</dd></div>`
-                : `<div class="flex justify-between gap-2 pt-0.5"><dt class="text-ink-2">Safe to spend until ${esc(pdShort)}</dt><dd class="font-medium text-gain">${peso(r.safeToSpend)}</dd></div>`}
-              <div class="flex justify-between gap-2 pt-2 border-t border-line font-semibold text-ink"><dt>Daily allowance (÷ ${r.daysLeft}d)</dt><dd>${peso(r.dailyAllowance)} / day</dd></div>
+                ? `<div class="flex justify-between gap-2 pt-0.5"><dt class="text-brand-amber-bright font-medium">Bill coverage shortfall</dt><dd class="font-semibold text-brand-amber-bright">− ${peso(r.billShortfall)}</dd></div>`
+                : `<div class="flex justify-between gap-2 pt-0.5"><dt class="text-dark-mute">Safe to spend until ${esc(pdShort)}</dt><dd class="font-medium text-brand-emerald-bright">${peso(r.safeToSpend)}</dd></div>`}
+              <div class="flex justify-between gap-2 pt-2 border-t border-dark-line font-semibold text-dark-ink"><dt>Daily allowance (÷ ${r.daysLeft}d)</dt><dd>${peso(r.dailyAllowance)} / day</dd></div>
             </dl>
           </div>
         </section>
@@ -2340,7 +2357,11 @@
           <button type="button" data-action="open-modal" data-modal="wallet" class="${C.btn}">${icon(I.plus, 'w-4 h-4', 16)}Add first wallet or card</button>
         </div>` : !isGrid ? `
           <section class="mb-5" aria-label="Card folio carousel" data-carousel-keys tabindex="0">
-            <div data-carousel-stage class="card-stage card-stage-box relative h-[205px] sm:h-[268px] md:h-[282px] flex items-center justify-center overflow-hidden select-none rounded-card bg-subtle/60 border border-line">
+            <div data-carousel-stage class="card-stage card-stage-box relative h-[205px] sm:h-[268px] md:h-[282px] flex items-center justify-center overflow-hidden select-none rounded-card bg-dark-surface border border-dark-line">
+              <div class="absolute inset-x-0 top-0 h-[3px] flex z-10 pointer-events-none" aria-hidden="true">
+                <span class="block h-full w-2/3 bg-brand-emerald-bright"></span>
+                <span class="block h-full w-1/3 bg-brand-amber-bright"></span>
+              </div>
               ${S.w.map((cw, i) => {
                 const diff = circularDiff(i, activeIdx, len);
                 const p = slotPose(diff);
@@ -2352,15 +2373,15 @@
               }).join('')}
 
               ${len > 1 ? `
-                <button type="button" data-action="spin-card" data-delta="-1" class="absolute left-1 sm:left-3 z-40 w-9 h-9 sm:w-10 sm:h-10 touch-target rounded-full bg-card/95 border border-line text-ink hover:bg-subtle active:scale-[0.97] transition-transform duration-100 inline-flex items-center justify-center cursor-pointer" aria-label="Previous card">${icon(I.back, 'w-4 h-4', 16)}</button>
-                <button type="button" data-action="spin-card" data-delta="1" class="absolute right-1 sm:right-3 z-40 w-9 h-9 sm:w-10 sm:h-10 touch-target rounded-full bg-card/95 border border-line text-ink hover:bg-subtle active:scale-[0.97] transition-transform duration-100 inline-flex items-center justify-center cursor-pointer" aria-label="Next card">${icon(I.chevron, 'w-4 h-4', 16)}</button>
+                <button type="button" data-action="spin-card" data-delta="-1" class="absolute left-1 sm:left-3 z-40 w-9 h-9 sm:w-10 sm:h-10 touch-target rounded-full bg-dark-elevated border border-dark-line text-dark-ink hover:bg-dark-bg active:scale-[0.97] transition-transform duration-100 inline-flex items-center justify-center cursor-pointer" aria-label="Previous card">${icon(I.back, 'w-4 h-4', 16)}</button>
+                <button type="button" data-action="spin-card" data-delta="1" class="absolute right-1 sm:right-3 z-40 w-9 h-9 sm:w-10 sm:h-10 touch-target rounded-full bg-dark-elevated border border-dark-line text-dark-ink hover:bg-dark-bg active:scale-[0.97] transition-transform duration-100 inline-flex items-center justify-center cursor-pointer" aria-label="Next card">${icon(I.chevron, 'w-4 h-4', 16)}</button>
               ` : ''}
             </div>
 
             ${len > 1 ? `
               <div class="flex items-center justify-center gap-1 mt-2" role="group" aria-label="Choose active card">
                 ${S.w.map((cw, i) => `<button type="button" data-dot-idx="${i}" data-action="go-card" data-idx="${i}" aria-pressed="${i === activeIdx}" aria-label="Select ${esc(cw.n)}" class="h-9 px-1.5 touch-target inline-flex items-center justify-center cursor-pointer">
-                  <span data-dot-bar class="block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${i === activeIdx ? 'scale-x-100 bg-ink' : 'scale-x-50 bg-track'}"></span>
+                  <span data-dot-bar class="block w-6 h-2 rounded-full transition-[transform,background-color] duration-200 ${i === activeIdx ? 'scale-x-100 bg-brand-primary' : 'scale-x-50 bg-track'}"></span>
                 </button>`).join('')}
               </div>` : ''}
           </section>
@@ -2580,24 +2601,30 @@
             ${S.b.length ? `<div class="flex justify-between px-5 py-3.5 border-t border-line text-sm font-semibold"><span>Total set aside</span><span class="tnum">${peso(r.reservedBills)}</span></div>` : ''}
           </section>
 
-          <aside class="${C.card} p-5 space-y-4">
-            ${cardHead('Payday bill coverage', `<span class="tnum text-xs text-mute">${r.daysLeft}d left</span>`)}
-            <div>
-              <div class="flex justify-between text-xs text-mute mb-1.5 tnum">
-                <span>Reserved for ${S.b.length} bill${S.b.length === 1 ? '' : 's'}</span>
-                <span class="font-semibold ${r.status === 'shortfall' ? 'text-alert' : 'text-ink'}">${r.status === 'shortfall' ? 'Exceeds balance' : `${resPct}% of total`}</span>
+          <aside class="${C.cardDark} overflow-hidden">
+            <div class="h-1 w-full ${r.status === 'shortfall' ? 'bg-alert' : 'bg-brand-amber-bright'}" aria-hidden="true"></div>
+            <div class="p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3 pb-2.5 border-b border-dark-line">
+                <h2 class="text-base font-semibold text-dark-ink tracking-[-0.01em]">Payday bill coverage</h2>
+                <span class="tnum text-xs font-medium px-2 py-0.5 rounded-full bg-dark-elevated border border-dark-line text-brand-amber-bright">${r.daysLeft}d left</span>
               </div>
-              <div class="h-2 rounded-full bg-track overflow-hidden">
-                <span class="block h-full rounded-full ${r.status === 'shortfall' ? 'bg-alert' : 'bg-marigold'}" style="width:${resPct}%"></span>
+              <div>
+                <div class="flex justify-between text-xs text-dark-mute mb-1.5 tnum">
+                  <span>Reserved for ${S.b.length} bill${S.b.length === 1 ? '' : 's'}</span>
+                  <span class="font-semibold ${r.status === 'shortfall' ? 'text-brand-amber-bright' : 'text-dark-ink'}">${r.status === 'shortfall' ? 'Exceeds balance' : `${resPct}% of total`}</span>
+                </div>
+                <div class="h-2 rounded-full bg-dark-bg overflow-hidden">
+                  <span class="block h-full rounded-full ${r.status === 'shortfall' ? 'bg-alert' : 'bg-brand-amber-bright'}" style="width:${resPct}%"></span>
+                </div>
               </div>
+              <dl class="tnum text-sm rounded-card bg-dark-elevated border border-dark-line p-3.5 space-y-2.5">
+                <div class="flex justify-between"><dt class="text-dark-mute">Total wallet balance</dt><dd class="font-medium text-dark-ink">${peso(r.totalBalance)}</dd></div>
+                <div class="flex justify-between"><dt class="text-dark-mute">Quarantined bills</dt><dd class="font-medium text-brand-amber-bright">− ${peso(r.reservedBills)}</dd></div>
+                ${r.status === 'shortfall'
+                  ? `<div class="flex justify-between pt-2 border-t border-dark-line font-semibold text-brand-amber-bright"><dt>Coverage shortfall</dt><dd>− ${peso(r.billShortfall)}</dd></div>`
+                  : `<div class="flex justify-between pt-2 border-t border-dark-line font-semibold text-dark-ink"><dt>Safe to spend until ${esc(pdShort)}</dt><dd class="text-brand-emerald-bright">${peso(r.safeToSpend)}</dd></div>`}
+              </dl>
             </div>
-            <dl class="tnum text-sm space-y-2.5 pt-2 border-t border-line">
-              <div class="flex justify-between"><dt class="text-ink-2">Total wallet balance</dt><dd class="font-medium text-ink">${peso(r.totalBalance)}</dd></div>
-              <div class="flex justify-between"><dt class="text-ink-2">Quarantined bills</dt><dd class="font-medium text-marigold">− ${peso(r.reservedBills)}</dd></div>
-              ${r.status === 'shortfall'
-                ? `<div class="flex justify-between pt-2 border-t border-line font-semibold text-alert"><dt>Coverage shortfall</dt><dd>− ${peso(r.billShortfall)}</dd></div>`
-                : `<div class="flex justify-between pt-2 border-t border-line font-semibold text-ink"><dt>Safe to spend until ${esc(pdShort)}</dt><dd class="text-gain">${peso(r.safeToSpend)}</dd></div>`}
-            </dl>
           </aside>
         </div>`;
     },
@@ -2637,9 +2664,9 @@
           <button type="button" data-action="open-modal" data-modal="budgets" class="${C.btn2}">Category limits</button>`)}
 
         <div class="grid gap-3 grid-cols-2 lg:grid-cols-4 mb-4">
-          <div class="${C.card} p-4">
-            <p class="${C.meta}">Net cashflow</p>
-            <p class="tnum text-[22px] leading-tight font-semibold tracking-[-0.02em] mt-1 ${Money.toCents(ins.netCashflow) >= 0 ? 'text-gain' : 'text-ink'}">${signed(ins.netCashflow, { neutralZero: true })}</p>
+          <div class="${C.cardDark} p-4">
+            <p class="text-xs text-dark-mute">Net cashflow</p>
+            <p class="tnum text-[22px] leading-tight font-semibold tracking-[-0.02em] mt-1 ${Money.toCents(ins.netCashflow) >= 0 ? 'text-brand-emerald-bright' : 'text-dark-ink'}">${signed(ins.netCashflow, { neutralZero: true })}</p>
           </div>
           <div class="${C.card} p-4">
             <p class="${C.meta}">Outflow vs. income</p>
@@ -2871,13 +2898,14 @@
   ];
   const MORE_GROUP = ['more', 'import', 'insights', 'settings', 'help'];
 
-  const navLink = ([k, l]) => {
+  const navLink = ([k, l, ic]) => {
     const on = S.view === k;
     const count = k === 'bills' && S.b.length ? S.b.length : 0;
-    return `<a href="#${k}" ${on ? 'aria-current="page"' : ''} class="relative inline-flex items-center gap-1.5 h-12 px-3 text-[13px] transition-colors duration-150 ${on ? 'font-semibold text-ink' : 'font-normal text-ink-2 hover:text-ink'}">
-      <span>${l}</span>
-      ${count ? `<span class="tnum text-xs font-medium px-1.5 py-0.5 rounded-full ${on ? 'bg-subtle text-ink' : 'bg-paper text-ink-2 border border-line'}">${count}</span>` : ''}
-      ${on ? '<span class="absolute inset-x-3 bottom-0 h-[2px] rounded-t-full bg-gain" aria-hidden="true"></span>' : ''}
+    return `<a href="#${k}" ${on ? 'aria-current="page"' : ''} class="relative flex items-center gap-2.5 h-10 mx-3 px-3 rounded-ctl text-sm transition-colors duration-150 ${on ? 'bg-dark-elevated font-semibold text-dark-ink border border-dark-line' : 'text-dark-mute hover:text-dark-ink hover:bg-dark-elevated/60'}">
+      ${on ? '<span class="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-brand-emerald-bright" aria-hidden="true"></span>' : ''}
+      <span class="${on ? 'text-brand-emerald-bright' : ''}">${icon(ic, 'w-4 h-4', 16)}</span>
+      <span class="truncate">${l}</span>
+      ${count ? `<span class="ml-auto tnum text-xs font-medium px-1.5 py-0.5 rounded-full ${on ? 'bg-brand-amber-bright/20 text-brand-amber-bright' : 'bg-dark-bg text-dark-mute border border-dark-line'}">${count}</span>` : ''}
     </a>`;
   };
 
@@ -2923,47 +2951,70 @@
 
     shell.innerHTML = `
       <a href="#main" class="skip-link">Skip to main content</a>
-      <div class="min-h-dvh bg-paper flex flex-col">
-        <header class="sticky top-0 z-30 bg-card border-b border-line">
-          <div class="w-full max-w-[1160px] mx-auto h-12 px-4 sm:px-6 flex items-center justify-between gap-3">
-            <a href="#today" class="flex items-center gap-2 shrink-0">
-              ${Cards.brandLogo('h-6 w-auto', 24)}
-              <span class="text-sm font-semibold tracking-[-0.015em] text-ink">One Wallet</span>
-            </a>
+      <div class="min-h-dvh bg-paper md:grid md:grid-cols-[252px_1fr]">
+        <aside class="max-md:hidden sticky top-0 h-dvh flex flex-col bg-dark-surface text-dark-ink border-r border-dark-line">
+          <div class="h-1 w-full flex shrink-0" aria-hidden="true">
+            <span class="block h-full w-2/3 bg-brand-emerald-bright"></span>
+            <span class="block h-full w-1/3 bg-brand-amber-bright"></span>
+          </div>
 
-            <nav aria-label="Main navigation" class="max-md:hidden flex items-center gap-0.5">
-              ${NAV.map(navLink).join('')}
-            </nav>
+          <a href="#today" class="flex items-center px-5 pt-5 pb-4">
+            ${brandLockup('Passbook & Card Vault', true)}
+          </a>
 
-            <div class="flex items-center gap-2 shrink-0">
-              <a href="#settings" id="sync-status-pill" title="${esc(syncInfo.detail)}" class="max-lg:hidden tnum text-[11px] font-medium px-2.5 h-7 rounded-full border border-line bg-paper text-ink-2 hover:text-ink inline-flex items-center">${esc(syncInfo.short)}</a>
-              <button type="button" data-action="open-modal" data-modal="payday" class="tnum text-xs font-medium px-2.5 h-7 rounded-full bg-subtle text-ink hover:bg-track active:scale-[0.98] transition-[transform,background-color] duration-100 inline-flex items-center gap-1.5 cursor-pointer">
-                <span class="w-1.5 h-1.5 rounded-full ${pdState.customExpired ? 'bg-marigold' : 'bg-gain'}" aria-hidden="true"></span>
-                <span>Payday ${esc(pdShort)} · ${pdState.daysLeft}d</span>
-              </button>
-              <a href="#help" aria-label="Help" ${S.view === 'help' ? 'aria-current="page"' : ''} class="max-md:hidden inline-flex items-center justify-center w-8 h-8 rounded-full text-xs ${S.view === 'help' ? 'bg-subtle text-ink font-semibold' : 'text-ink-2 hover:text-ink hover:bg-subtle'} transition-colors duration-150">${icon(I.help, 'w-4 h-4', 16)}</a>
-              <a href="#settings" aria-label="Settings (${esc(S.fullName)})" ${S.view === 'settings' ? 'aria-current="page"' : ''} class="max-md:hidden inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border border-line text-xs font-medium ${S.view === 'settings' ? 'bg-ink text-card border-ink' : 'bg-card text-ink-2 hover:text-ink hover:bg-subtle'} transition-colors duration-150">
-                ${icon(I.settings, 'w-3.5 h-3.5', 14)}
-                <span class="max-lg:hidden truncate max-w-[96px]">${esc(S.fullName.split(' ')[0])}</span>
-              </a>
+          <div class="mx-3 mb-4 p-3 rounded-card bg-dark-elevated border border-dark-line text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-dark-line">
+              <span class="font-semibold text-dark-ink truncate">${esc(S.fullName)}</span>
+              <a href="#settings" id="sync-status-pill" title="${esc(syncInfo.detail)}" class="tnum text-[11px] font-medium px-2 py-0.5 rounded-full bg-dark-bg border border-dark-line text-dark-mute hover:text-dark-ink shrink-0">${esc(syncInfo.short)}</a>
+            </div>
+            <div class="flex items-center justify-between text-dark-mute">
+              <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full ${pdState.customExpired ? 'bg-brand-amber-bright' : 'bg-brand-emerald-bright'}" aria-hidden="true"></span>Next payday</span>
+              <button type="button" data-action="open-modal" data-modal="payday" class="tnum font-semibold text-dark-ink hover:text-brand-emerald-bright cursor-pointer">${esc(pdShort)} (${pdState.daysLeft}d)</button>
             </div>
           </div>
-        </header>
 
-        ${S.storageWarning ? `<div role="alert" class="bg-alert text-card text-xs px-4 py-2 text-center">Local storage warning: ${esc(S.storageWarning)}</div>` : ''}
+          <p class="px-6 pb-1.5 text-xs font-medium text-dark-mute">Passbook</p>
+          <nav aria-label="Main navigation" class="flex flex-col gap-0.5">${NAV.map(navLink).join('')}</nav>
 
-        <main id="main" tabindex="-1" class="w-full max-w-[1160px] mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-24 md:pb-10 focus:outline-none">
-          ${V[S.view]()}
-        </main>
+          <div class="mt-auto pt-3 pb-4 border-t border-dark-line/70">
+            <p class="px-6 pb-1.5 text-xs font-medium text-dark-mute">System</p>
+            <nav aria-label="Account" class="flex flex-col gap-0.5">${NAV2.map(navLink).join('')}</nav>
+          </div>
+        </aside>
 
-        <div id="status-toast" role="status" aria-live="polite" class="${S.toast ? '' : 'hidden'} fixed bottom-20 md:bottom-5 right-4 z-40 max-w-sm rounded-ctl bg-ink text-card px-3.5 py-2.5 text-xs font-medium border border-line">${esc(S.toast)}</div>
+        <div class="min-w-0 flex flex-col">
+          <header class="md:hidden sticky top-0 z-30 bg-dark-surface text-dark-ink border-b border-dark-line">
+            <div class="h-[3px] w-full flex" aria-hidden="true">
+              <span class="block h-full w-2/3 bg-brand-emerald-bright"></span>
+              <span class="block h-full w-1/3 bg-brand-amber-bright"></span>
+            </div>
+            <div class="flex items-center justify-between px-4 py-2.5 gap-2">
+              <a href="#today" class="flex items-center gap-2 shrink-0">
+                ${Cards.brandLogo('h-6 w-auto', 24, true)}
+                <span class="text-sm font-semibold tracking-[-0.015em] text-dark-ink">One Wallet</span>
+              </a>
+              <button type="button" data-action="open-modal" data-modal="payday" class="tnum text-xs font-medium px-2.5 h-7 rounded-full bg-dark-elevated border border-dark-line text-dark-ink inline-flex items-center gap-1.5 cursor-pointer">
+                <span class="w-1.5 h-1.5 rounded-full ${pdState.customExpired ? 'bg-brand-amber-bright' : 'bg-brand-emerald-bright'}" aria-hidden="true"></span>
+                <span>Payday ${esc(pdShort)} · ${pdState.daysLeft}d</span>
+              </button>
+            </div>
+          </header>
+
+          ${S.storageWarning ? `<div role="alert" class="bg-alert text-card text-xs px-4 py-2 text-center">Local storage warning: ${esc(S.storageWarning)}</div>` : ''}
+
+          <main id="main" tabindex="-1" class="w-full max-w-[1160px] mx-auto px-4 sm:px-6 md:px-8 pt-5 md:pt-7 pb-24 md:pb-10 focus:outline-none">
+            ${V[S.view]()}
+          </main>
+
+          <div id="status-toast" role="status" aria-live="polite" class="${S.toast ? '' : 'hidden'} fixed bottom-20 md:bottom-5 right-4 z-40 max-w-sm rounded-ctl bg-dark-surface text-dark-ink px-3.5 py-2.5 text-xs font-medium border border-dark-line">${esc(S.toast)}</div>
+        </div>
       </div>
 
-      <nav aria-label="Mobile navigation" class="md:hidden fixed inset-x-0 bottom-0 z-30 bg-card border-t border-line grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Mobile navigation" class="md:hidden fixed inset-x-0 bottom-0 z-30 bg-dark-surface border-t border-dark-line grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         ${TABS.map(([k, l, ic]) => {
           const on = S.view === k || (k === 'more' && MORE_GROUP.includes(S.view));
-          return `<a href="#${k}" ${on ? 'aria-current="page"' : ''} class="flex flex-col items-center justify-center gap-0.5 h-15 text-xs ${on ? 'text-ink font-semibold' : 'text-mute'}">
-            <span class="relative">${icon(ic, 'w-5 h-5', 20)}${on ? '<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3.5 h-[2px] rounded-full bg-ink" aria-hidden="true"></span>' : ''}</span>
+          return `<a href="#${k}" ${on ? 'aria-current="page"' : ''} class="flex flex-col items-center justify-center gap-0.5 h-15 text-xs ${on ? 'text-dark-ink font-semibold' : 'text-dark-mute'}">
+            <span class="relative ${on ? 'text-brand-emerald-bright' : ''}">${icon(ic, 'w-5 h-5', 20)}${on ? '<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3.5 h-[2px] rounded-full bg-brand-emerald-bright" aria-hidden="true"></span>' : ''}</span>
             <span class="mt-1">${l}</span>
           </a>`;
         }).join('')}

@@ -2,16 +2,35 @@
 @source "../index.html";
 @source "./*.js";
 
-/* One Wallet design tokens — "The Achromatic Passbook & Tactile Card Vault"
-   Quiet paper & card surfaces, structural hairline borders, colour reserved for financial signals. */
+/* One Wallet design tokens — brand-forward fintech identity derived directly from assets/logo.png & logo-dark.png.
+   Midnight Navy (#0F172A) vault surfaces paired with Emerald (#15803D / #22C55E) liquidity and Amber (#D97706 / #F59E0B) bill reserves. */
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --color-paper: #F6F7F9;
+  /* Brand palette (from logo.png & logo-dark.png) */
+  --color-brand-primary: #15803D;
+  --color-brand-primary-hover: #166534;
+  --color-brand-secondary: #0F172A;
+  --color-brand-accent: #D97706;
+  --color-brand-emerald-bright: #22C55E;
+  --color-brand-amber-bright: #F59E0B;
+
+  /* Dark brand surfaces */
+  --color-dark-bg: #0B1220;
+  --color-dark-surface: #0F172A;
+  --color-dark-elevated: #17223B;
+  --color-dark-line: #23314E;
+  --color-dark-ink: #F8FAFC;
+  --color-dark-mute: #94A3B8;
+
+  /* Light neutral surfaces */
+  --color-paper: #F3F5F8;
   --color-card: #FFFFFF;
-  --color-subtle: #F1F3F6;
-  --color-line: #E2E6ED;
-  --color-track: #E5E9F0;
+  --color-subtle: #EAEFF5;
+  --color-line: #DCE3EC;
+  --color-track: #E2E8F0;
+
+  /* Text & semantic states */
   --color-ink: #0F172A;
   --color-ink-2: #334155;
   --color-mute: #475569;
