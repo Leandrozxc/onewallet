@@ -211,6 +211,8 @@ test('Interactive Workflows: Form Validation, Duplicate Guard, Partial & Recurri
   env.clickAction('open-demo');
   await env.waitUntilIdle();
 
+  const todayISO = globalThis.OWDomain.todayISO();
+
   // 1. Form validation in Add Entry modal sets aria-invalid & aria-describedby
   globalThis.OWApp.openModal('tx');
   env.setInput('ty', '-1');
@@ -219,7 +221,7 @@ test('Interactive Workflows: Form Validation, Duplicate Guard, Partial & Recurri
   env.setInput('mc', 'Food');
   env.setInput('nt', 'Coffee');
   env.setInput('tnote', '');
-  env.setInput('td', '2026-11-25');
+  env.setInput('td', todayISO);
   env.clickAction('save-tx');
 
   const errModalHtml = env.elements['modal-root'].innerHTML;
@@ -242,7 +244,7 @@ test('Interactive Workflows: Form Validation, Duplicate Guard, Partial & Recurri
   env.setInput('mc', 'Food');
   env.setInput('nt', 'Starbucks');
   env.setInput('tnote', '');
-  env.setInput('td', '2026-11-25');
+  env.setInput('td', todayISO);
   env.clickAction('save-tx');
   assert.equal(globalThis.OWApp.getState().modal, 'tx');
   assert.ok(env.elements['modal-root'].innerHTML.includes('Similar entry already exists'));
@@ -277,7 +279,7 @@ test('Interactive Workflows: Form Validation, Duplicate Guard, Partial & Recurri
   env.setInput('imp-amt', '145.50');
   env.setInput('imp-merch', '7-Eleven Makati');
   env.setInput('imp-cat', 'Food');
-  env.setInput('imp-date', '2026-11-25');
+  env.setInput('imp-date', todayISO);
   env.setInput('imp-wal', '1');
   env.setInput('imp-ref', '774102');
   env.clickAction('confirm-alert');
