@@ -1,10 +1,11 @@
 'use strict';
 
 /**
- * One Wallet — Ollie Financial Companion & SVG Mascot System
+ * One Wallet — Official Mascot (Ollie the Otter) & Conversational Financial Companion
  *
- * 100% private local financial intelligence grounded strictly in real OWDomain / OWMoney state.
- * Never fabricates transactions, balances, or insights; clearly separates recorded facts from estimates.
+ * Uses the 8 official Ollie character assets in assets/ollie/ derived from
+ * "Meet Ollie: One Wallet Mascot Guide" and provides a 100% private, grounded,
+ * multi-turn conversational financial companion built directly on OWDomain & OWMoney.
  */
 (function (root, factory) {
   const api = factory(
@@ -21,91 +22,51 @@
   const peso = n => (Money && typeof Money.peso === 'function' ? Money.peso(n) : '₱' + Math.abs(Number(n) || 0).toFixed(2));
 
   /* ============================================================================
-   * 1. OLLIE — ORIGINAL OTTER MASCOT (INLINE SVG VECTOR SYSTEM)
-   * Palette harmonizes with One Wallet logo:
-   *   Fur: #6E4F3D / #8B6852, Cream muzzle: #F4E8DC, Ink: #0F172A
-   *   Brand accents: Emerald #15803D / #22C55E & Amber #D97706 / #F59E0B
+   * 1. OFFICIAL OLLIE ASSET COLLECTION (8 POSES)
    * ============================================================================ */
-  const EXPRESSIONS = ['friendly', 'happy', 'thinking', 'caring', 'waving'];
+  const ASSET_VER = '20261207';
+  const POSES = ['default', 'happy', 'thinking', 'excited', 'concerned', 'sleeping', 'waving', 'insights'];
+  const ALIASES = { friendly: 'default', caring: 'concerned', celebrating: 'excited', relaxing: 'sleeping' };
 
-  function renderOllie(expression = 'friendly', { size = 44, dark = false, cls = '' } = {}) {
-    const exp = EXPRESSIONS.includes(expression) ? expression : 'friendly';
-    const px = Math.max(20, Math.min(160, Number(size) || 44));
-    const bgRing = dark ? '#17223B' : '#EAEFF5';
-    const ringStroke = dark ? '#23314E' : '#DCE3EC';
-    const scarf = exp === 'caring' ? (dark ? '#F59E0B' : '#D97706') : (dark ? '#22C55E' : '#15803D');
-    const pin = exp === 'caring' ? (dark ? '#22C55E' : '#15803D') : (dark ? '#F59E0B' : '#D97706');
+  const ASSETS = Object.fromEntries(
+    POSES.map(p => [p, `./assets/ollie/ollie-${p}.png?v=${ASSET_VER}`])
+  );
 
-    let eyes = `
-      <circle cx="24.5" cy="27" r="2.2" fill="#0F172A"/>
-      <circle cx="39.5" cy="27" r="2.2" fill="#0F172A"/>
-      <circle cx="25.2" cy="26.2" r="0.7" fill="#FFFFFF"/>
-      <circle cx="40.2" cy="26.2" r="0.7" fill="#FFFFFF"/>`;
-    let brows = '';
-    let mouth = `<path d="M29 36.2 Q32 39 35 36.2" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
-    let extras = '';
+  const POSE_ALT = {
+    default: 'Ollie the otter smiling warmly while holding his navy wallet',
+    happy: 'Ollie the otter smiling happily in encouragement',
+    thinking: 'Ollie the otter thinking thoughtfully about your question',
+    excited: 'Ollie the otter celebrating a milestone with both paws raised',
+    concerned: 'Ollie the otter with a gentle, helpful concerned expression',
+    sleeping: 'Ollie the otter relaxing peacefully',
+    waving: 'Ollie the otter waving hello',
+    insights: 'Ollie the otter holding a financial insights summary card'
+  };
 
-    if (exp === 'happy') {
-      eyes = `
-        <path d="M21.8 27.5 Q24.5 24.4 27.2 27.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round" fill="none"/>
-        <path d="M36.8 27.5 Q39.5 24.4 42.2 27.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round" fill="none"/>`;
-      mouth = `<path d="M28 35.6 Q32 40.2 36 35.6" stroke="#0F172A" stroke-width="1.75" stroke-linecap="round" fill="none"/>`;
-      extras = `
-        <circle cx="11" cy="14" r="2" fill="${dark ? '#22C55E' : '#15803D'}"/>
-        <circle cx="53" cy="15" r="1.7" fill="${dark ? '#F59E0B' : '#D97706'}"/>`;
-    } else if (exp === 'thinking') {
-      brows = `
-        <path d="M21.5 22.8 Q24.5 21.8 27.5 22.8" stroke="#4A3427" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-        <path d="M36.5 21.6 Q39.5 20.2 42.5 21.8" stroke="#4A3427" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
-      mouth = `<path d="M29.5 36.8 Q32 36.2 34.8 36.8" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
-      extras = `
-        <circle cx="52" cy="13" r="2.2" fill="${dark ? '#F59E0B' : '#D97706'}"/>
-        <circle cx="47.5" cy="17.5" r="1.2" fill="${dark ? '#94A3B8' : '#475569'}"/>`;
-    } else if (exp === 'caring') {
-      brows = `
-        <path d="M21.5 23.2 Q24.5 21.6 27.3 22.4" stroke="#4A3427" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-        <path d="M36.7 22.4 Q39.5 21.6 42.5 23.2" stroke="#4A3427" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
-      mouth = `<path d="M29.5 36.8 Q32 38.2 34.5 36.8" stroke="#0F172A" stroke-width="1.5" stroke-linecap="round" fill="none"/>`;
-    } else if (exp === 'waving') {
-      mouth = `<path d="M28.5 36 Q32 39.4 35.5 36" stroke="#0F172A" stroke-width="1.7" stroke-linecap="round" fill="none"/>`;
-      extras = `
-        <g transform="translate(47, 36) rotate(-14)">
-          <ellipse cx="4" cy="5.5" rx="4.2" ry="5.5" fill="#7D5C48" stroke="#0F172A" stroke-width="1.2"/>
-          <circle cx="2.5" cy="3.5" r="0.8" fill="#F4E8DC"/>
-          <circle cx="4.5" cy="2.8" r="0.8" fill="#F4E8DC"/>
-          <circle cx="6.2" cy="4" r="0.8" fill="#F4E8DC"/>
-        </g>`;
+  function resolvePose(pose) {
+    const key = ALIASES[pose] || pose;
+    return POSES.includes(key) ? key : 'default';
+  }
+
+  function renderOllie(pose = 'default', { size = 48, dark = false, cls = '', framed = true, decorative = false } = {}) {
+    const p = resolvePose(pose);
+    const px = Math.max(24, Math.min(160, Number(size) || 48));
+    const src = ASSETS[p];
+    const alt = decorative ? '' : POSE_ALT[p];
+    const aria = decorative ? 'aria-hidden="true"' : '';
+    const img = `<img src="${src}" width="${px}" height="${px}" alt="${esc(alt)}" ${aria} loading="lazy" decoding="async" class="w-full h-full object-contain select-none">`;
+
+    if (!framed) {
+      return `<span class="inline-flex items-center justify-center shrink-0 ${cls}" style="width:${px}px;height:${px}px">${img}</span>`;
     }
-
-    return `<svg width="${px}" height="${px}" viewBox="0 0 64 64" fill="none" class="shrink-0 ${cls}" role="img" aria-label="Ollie the otter (${exp})">
-      <circle cx="32" cy="32" r="30.5" fill="${bgRing}" stroke="${ringStroke}" stroke-width="1.5"/>
-      <!-- Ears -->
-      <circle cx="15.5" cy="21.5" r="5.2" fill="#6E4F3D" stroke="#0F172A" stroke-width="1.4"/>
-      <circle cx="15.5" cy="21.5" r="2.4" fill="#E6D2C0"/>
-      <circle cx="48.5" cy="21.5" r="5.2" fill="#6E4F3D" stroke="#0F172A" stroke-width="1.4"/>
-      <circle cx="48.5" cy="21.5" r="2.4" fill="#E6D2C0"/>
-      <!-- Shoulders & Brand Neckerchief -->
-      <path d="M16 56 C16 46 22 42 32 42 C42 42 48 46 48 56 Z" fill="#6E4F3D"/>
-      <path d="M20 44.5 Q32 51.5 44 44.5 L42 52 Q32 56.5 22 52 Z" fill="${scarf}"/>
-      <circle cx="32" cy="49.5" r="2.4" fill="${pin}"/>
-      <!-- Head -->
-      <ellipse cx="32" cy="29.5" rx="17.5" ry="15.2" fill="#7D5C48" stroke="#0F172A" stroke-width="1.4"/>
-      <!-- Soft Cream Muzzle -->
-      <ellipse cx="32" cy="34.5" rx="11.2" ry="7.8" fill="#F4E8DC"/>
-      <!-- Subtle Whiskers -->
-      <path d="M18.5 33.5 L23.5 34.2 M18 36.2 L23.2 35.8 M45.5 33.5 L40.5 34.2 M46 36.2 L40.8 35.8" stroke="#8B6852" stroke-width="1.1" stroke-linecap="round"/>
-      ${brows}
-      ${eyes}
-      <!-- Nose -->
-      <path d="M28.8 31.8 C28.8 30.2 35.2 30.2 35.2 31.8 C35.2 33.3 33.2 34.5 32 34.5 C30.8 34.5 28.8 33.3 28.8 31.8 Z" fill="#0F172A"/>
-      <ellipse cx="31.2" cy="31.4" rx="1.1" ry="0.5" fill="#475569"/>
-      ${mouth}
-      ${extras}
-    </svg>`;
+    const frameCls = dark
+      ? 'bg-dark-elevated border border-dark-line'
+      : 'bg-subtle border border-line';
+    return `<span class="inline-flex items-center justify-center shrink-0 rounded-full overflow-hidden p-1 ${frameCls} ${cls}" style="width:${px}px;height:${px}px">${img}</span>`;
   }
 
   /* ============================================================================
-   * 2. CONTEXTUAL DASHBOARD INSIGHT & MILESTONE DETECTION (GROUNDED IN REAL DATA)
+   * 2. DASHBOARD GREETING, MILESTONES & CONTEXTUAL INSIGHTS (ACTUAL DATA ONLY)
    * ============================================================================ */
   function getTimeGreeting(hour) {
     const h = typeof hour === 'number' ? hour : new Date().getHours();
@@ -126,9 +87,94 @@
       .slice(0, 2);
   }
 
+  function computeWeeklySpending(transactions, todayISO) {
+    const cutoff = Domain.shiftDaysISO(todayISO, -6);
+    const weekTxs = (transactions || []).filter(t => {
+      if (!t || Money.toCents(t.a) >= 0 || t.s === 'Balance correction') return false;
+      const d = String(t.d || '');
+      return d >= cutoff && d <= todayISO;
+    });
+    const byCat = {};
+    let totalCents = 0;
+    for (const t of weekTxs) {
+      const abs = Math.abs(Money.toCents(t.a));
+      totalCents += abs;
+      const cat = Domain.CATEGORIES.includes(t.c) ? t.c : 'Others';
+      byCat[cat] = (byCat[cat] || 0) + abs;
+    }
+    const categories = Object.entries(byCat)
+      .map(([category, cents]) => ({
+        category,
+        spent: Money.fromCents(cents),
+        sharePct: totalCents > 0 ? Math.round((cents / totalCents) * 100) : 0
+      }))
+      .sort((a, b) => Money.toCents(b.spent) - Money.toCents(a.spent));
+    const largest = [...weekTxs].sort((a, b) => Math.abs(Money.toCents(b.a)) - Math.abs(Money.toCents(a.a))).slice(0, 3);
+    return {
+      total: Money.fromCents(totalCents),
+      count: weekTxs.length,
+      categories,
+      largest
+    };
+  }
+
+  function computeMilestones(state, todayISO) {
+    const runway = Domain.computeRunwaySummary({
+      wallets: state.w,
+      bills: state.b,
+      transactions: state.t,
+      today: todayISO,
+      paydayMode: state.paydayMode,
+      customPayday: state.customPayday
+    });
+    const insights = Domain.computeInsightsSummary(state.t, state.w, state.budgets, {
+      today: todayISO,
+      period: 'cycle',
+      paydayMode: state.paydayMode,
+      customPayday: state.customPayday
+    });
+    const out = [];
+    const goal = state.savingsGoal && state.savingsGoal.target > 0 ? state.savingsGoal : null;
+    if (goal && Money.toCents(runway.safeToSpend) >= Money.toCents(goal.target)) {
+      out.push({
+        id: 'savings-goal',
+        pose: 'excited',
+        title: `${goal.name} target reached!`,
+        detail: `Your free balance (${peso(runway.safeToSpend)}) covers your ${peso(goal.target)} goal.`
+      });
+    }
+    const distinctDays = new Set((state.t || []).map(t => t.d).filter(Boolean)).size;
+    if (distinctDays >= 3) {
+      out.push({
+        id: 'tracking-streak',
+        pose: 'happy',
+        title: `Consistent tracking (${distinctDays} days logged)`,
+        detail: 'Keeping regular records makes your daily allowance much more accurate.'
+      });
+    }
+    const trackedBudgets = insights.categories.filter(c => c.budgetCap > 0);
+    if (trackedBudgets.length && trackedBudgets.every(c => c.budgetPct <= 100)) {
+      out.push({
+        id: 'on-budget',
+        pose: 'excited',
+        title: 'All category limits on track',
+        detail: `Every tracked budget is currently within your chosen limit this cycle.`
+      });
+    }
+    if (state.b.length > 0 && runway.status !== 'shortfall') {
+      out.push({
+        id: 'bills-covered',
+        pose: 'happy',
+        title: 'Upcoming bills fully covered',
+        detail: `${peso(runway.reservedBills)} is already set aside for ${state.b.length} upcoming bill${state.b.length === 1 ? '' : 's'}.`
+      });
+    }
+    return out;
+  }
+
   function buildDashboardBrief(state, todayISO, hour) {
     const firstName = String(state.fullName || 'there').trim().split(/\s+/)[0];
-    const greeting = `${getTimeGreeting(hour)}, ${firstName}`;
+    const greeting = `${getTimeGreeting(hour)}, ${firstName}!`;
     const runway = Domain.computeRunwaySummary({
       wallets: state.w,
       bills: state.b,
@@ -145,99 +191,104 @@
     });
     const overBudgets = insights.categories.filter(c => c.budgetCap > 0 && c.budgetPct > 100);
     const goal = state.savingsGoal && state.savingsGoal.target > 0 ? state.savingsGoal : null;
-    const goalSaved = goal ? Math.max(0, runway.safeToSpend) : 0;
-    const goalPct = goal ? Math.min(100, Money.pctShare(goalSaved, goal.target)) : 0;
+    const goalPct = goal ? Math.min(100, Money.pctShare(Math.max(0, runway.safeToSpend), goal.target)) : 0;
 
     if (!state.w.length) {
       return {
+        pose: 'waving',
         expression: 'waving',
         greeting,
         headline: 'Ready to set up your first wallet together?',
-        detail: 'Add a bank account, e-wallet, or cash balance and I will calculate your daily safe-to-spend runway automatically.',
-        prompt: 'How do I get started?',
+        detail: 'Add a bank account, e-wallet, or cash balance and I will calculate your daily safe-to-spend allowance automatically.',
+        prompt: 'How much can I safely spend today?',
         tone: 'neutral'
       };
     }
 
     if (runway.status === 'shortfall') {
       return {
-        expression: 'caring',
+        pose: 'concerned',
+        expression: 'concerned',
         greeting,
         headline: `Your upcoming bills are ${peso(runway.billShortfall)} above current wallet balances.`,
         detail: 'No stress—let’s review which bills are due soonest so you can prioritize or plan a partial payment.',
         prompt: 'What bills are coming up?',
-        tone: 'caring'
+        tone: 'concerned'
       };
     }
 
     if (overBudgets.length) {
       const top = overBudgets[0];
       return {
-        expression: 'caring',
+        pose: 'concerned',
+        expression: 'concerned',
         greeting,
         headline: `Looks like ${top.category} expenses were a little higher this cycle (${peso(top.spent)} vs. your ${peso(top.budgetCap)} limit).`,
-        detail: 'Want to see which purchases contributed the most and how to keep the rest of the cycle comfortable?',
+        detail: 'Want to see which purchases contributed the most?',
         prompt: `Review my ${top.category} spending`,
-        tone: 'caring'
+        tone: 'concerned'
       };
     }
 
     if (goal && goalPct >= 100) {
       return {
-        expression: 'happy',
+        pose: 'excited',
+        expression: 'excited',
         greeting,
-        headline: `Milestone reached: your free balance covers your ${goal.name} goal (${peso(goal.target)})!`,
+        headline: `Milestone reached! Your free balance covers your ${goal.name} goal (${peso(goal.target)}).`,
         detail: `You have ${peso(runway.safeToSpend)} free after setting aside ${peso(runway.reservedBills)} for upcoming bills.`,
-        prompt: 'How can I keep building my savings?',
+        prompt: 'How can I save more next month?',
         tone: 'positive'
       };
     }
 
     if (runway.status === 'over-daily') {
       return {
-        expression: 'caring',
+        pose: 'concerned',
+        expression: 'concerned',
         greeting,
         headline: `Today’s spending (${peso(runway.spentToday)}) is slightly above your ${peso(runway.dailyAllowance)} daily pace.`,
-        detail: `You still have ${peso(runway.safeToSpend)} safe to spend across the next ${runway.daysLeft} day${runway.daysLeft === 1 ? '' : 's'}. A quieter tomorrow keeps everything balanced.`,
-        prompt: 'Summarize my spending today',
-        tone: 'caring'
+        detail: `You still have ${peso(runway.safeToSpend)} safe to spend across the next ${runway.daysLeft} day${runway.daysLeft === 1 ? '' : 's'}. A quieter tomorrow keeps things steady.`,
+        prompt: 'Where did my money go this week?',
+        tone: 'concerned'
       };
     }
 
     if (state.t.length === 0) {
       return {
+        pose: 'waving',
         expression: 'waving',
         greeting,
         headline: `You have ${peso(runway.dailyAllowance)}/day safe to spend until ${Domain.formatShortDate(runway.paydayISO, todayISO)}.`,
         detail: 'Record an expense or paste a bank SMS alert and I will start spotting patterns for you.',
-        prompt: 'How does my daily allowance work?',
+        prompt: 'Summarize my financial health.',
         tone: 'neutral'
       };
     }
 
     return {
-      expression: 'happy',
+      pose: 'waving',
+      expression: 'waving',
       greeting,
-      headline: `You’re on a steady pace with ${peso(runway.remainingToday)} left in today’s ${peso(runway.dailyAllowance)} allowance.`,
+      headline: `You’ve stayed within your spending allowance today (${peso(runway.remainingToday)} left of ${peso(runway.dailyAllowance)}). Keep it up!`,
       detail: `All ${state.b.length} upcoming bill${state.b.length === 1 ? '' : 's'} (${peso(runway.reservedBills)}) are already set aside before ${Domain.formatShortDate(runway.paydayISO, todayISO)}.`,
-      prompt: 'Summarize my finances this cycle',
+      prompt: 'Summarize my financial health.',
       tone: 'positive'
     };
   }
 
   /* ============================================================================
-   * 3. CONVERSATIONAL FINANCIAL INTELLIGENCE ENGINE (ZERO HALLUCINATIONS)
+   * 3. FULL-CONVERSATION FINANCIAL ASSISTANT ENGINE (GROUNDED & MULTI-TURN)
    * ============================================================================ */
   const QUICK_PROMPTS = [
-    'Summarize my finances',
-    'Where is my money going?',
+    'Where did my money go this week?',
+    'How much can I safely spend today?',
     'What bills are coming up?',
-    'Check my budgets',
-    'Any unusual spending?',
-    'How can I save more?'
+    'How can I save more next month?',
+    'Summarize my financial health.'
   ];
 
-  function reply(rawQuery, state, todayISO) {
+  function reply(rawQuery, state, todayISO, history = []) {
     const q = String(rawQuery || '').trim();
     const low = q.toLowerCase();
     const runway = Domain.computeRunwaySummary({
@@ -255,50 +306,161 @@
       customPayday: state.customPayday
     });
     const pdShort = Domain.formatShortDate(runway.paydayISO, todayISO);
+    const lastOllie = [...(history || [])].reverse().find(m => m.role === 'ollie');
 
-    // 1. Affordability check ("can I afford 500" / "spend 1200")
+    // 0. Conversational greetings / thanks / follow-up confirmations ("yes", "show me", "tell me more")
+    if (/^(hi|hello|hey|yo|good morning|good afternoon|good evening|kumusta)\b/.test(low) && low.length < 32) {
+      const firstName = String(state.fullName || 'friend').trim().split(/\s+/)[0];
+      return {
+        pose: 'waving',
+        expression: 'waving',
+        text: `Hey ${firstName}! I’m Ollie. Ask me anything about your wallets, daily spending pace, upcoming bills, or where your money went this week—I’ll check your real numbers right away.`,
+        basis: 'Conversational greeting',
+        followUps: ['How much can I safely spend today?', 'Where did my money go this week?']
+      };
+    }
+
+    if (/^(thanks|thank you|ty|salamat|awesome|nice|great|got it)\b/.test(low) && low.length < 32) {
+      return {
+        pose: 'happy',
+        expression: 'happy',
+        text: 'Anytime! Small, steady steps make a big difference. Tap me whenever you want to double-check a purchase or review your week.',
+        basis: 'Conversational reply',
+        followUps: ['Summarize my financial health.', 'How can I save more next month?']
+      };
+    }
+
+    if (/^(yes|yeah|yep|sure|show me|tell me more|details|which purchases|what contributed)\b/.test(low) && lastOllie) {
+      const prevLow = String(lastOllie.text || '').toLowerCase();
+      const prevCat = Domain.CATEGORIES.find(c => prevLow.includes(c.toLowerCase()));
+      if (prevCat) {
+        const txs = state.t
+          .filter(t => t.c === prevCat && Money.toCents(t.a) < 0 && t.s !== 'Balance correction')
+          .sort((a, b) => Math.abs(Money.toCents(b.a)) - Math.abs(Money.toCents(a.a)))
+          .slice(0, 4);
+        if (txs.length) {
+          const list = txs.map(t => `${t.s} (${peso(Math.abs(t.a))} on ${Domain.formatShortDate(t.d, todayISO)})`).join('; ');
+          return {
+            pose: 'insights',
+            expression: 'insights',
+            text: `Here are the biggest recorded ${prevCat} entries: ${list}. Would you like a quick idea on trimming this category next cycle?`,
+            basis: 'Actual recorded ledger entries',
+            followUps: ['How can I save more next month?', 'Check my budgets']
+          };
+        }
+      }
+      const recent = (state.t || []).filter(t => Money.toCents(t.a) < 0 && t.s !== 'Balance correction').slice(0, 4);
+      if (recent.length) {
+        const list = recent.map(t => `${t.s} (${peso(Math.abs(t.a))}, ${t.c})`).join('; ');
+        return {
+          pose: 'insights',
+          expression: 'insights',
+          text: `Here are your most recent recorded expenses: ${list}. Let me know if you want to check any specific category or wallet.`,
+          basis: 'Actual recorded ledger entries',
+          followUps: ['What bills are coming up?', 'How much can I safely spend today?']
+        };
+      }
+    }
+
+    // 1. Affordability check ("can I afford 500" / "buy 1200")
     const affordMatch = low.match(/(?:afford|buy|spend|cost)[^\d]{0,16}([\d,]+(?:\.\d{1,2})?)/);
     if (affordMatch) {
       const amt = Number(affordMatch[1].replace(/,/g, ''));
       if (amt > 0 && Number.isFinite(amt)) {
         if (runway.status === 'shortfall') {
           return {
-            expression: 'caring',
+            pose: 'concerned',
+            expression: 'concerned',
             text: `Based on your recorded balances, upcoming bills currently exceed available funds by ${peso(runway.billShortfall)}. Holding off on a ${peso(amt)} purchase until bills are covered would protect your essentials.`,
-            basis: 'Actual recorded balances & bills'
+            basis: 'Actual recorded balances & bills',
+            followUps: ['What bills are coming up?', 'Summarize my financial health.']
           };
         }
         const afterFree = Money.fromCents(Money.toCents(runway.safeToSpend) - Money.toCents(amt));
         const newDaily = runway.daysLeft > 0 ? Money.fromCents(Math.max(0, Math.floor(Money.toCents(afterFree) / runway.daysLeft))) : 0;
         if (Money.toCents(amt) <= Money.toCents(runway.remainingToday)) {
           return {
+            pose: 'happy',
             expression: 'happy',
-            text: `Yes—${peso(amt)} fits comfortably within today’s remaining allowance (${peso(runway.remainingToday)}). After that purchase, your estimated daily allowance until ${pdShort} would be around ${peso(newDaily)}/day.`,
-            basis: 'Recorded runway + simple estimate'
+            text: `Yes—${peso(amt)} fits comfortably within today’s remaining allowance (${peso(runway.remainingToday)}). After that purchase, your estimated daily pace until ${pdShort} would be around ${peso(newDaily)}/day.`,
+            basis: 'Recorded runway + simple estimate',
+            followUps: ['Where did my money go this week?', 'What bills are coming up?']
           };
         }
         if (Money.toCents(amt) <= Money.toCents(runway.safeToSpend)) {
           return {
+            pose: 'thinking',
             expression: 'thinking',
             text: `You have ${peso(runway.safeToSpend)} free after bills, so ${peso(amt)} is doable—though it’s above today’s ${peso(runway.dailyAllowance)} pace. If you go ahead, your estimated allowance for the remaining ${runway.daysLeft} day${runway.daysLeft === 1 ? '' : 's'} adjusts to about ${peso(newDaily)}/day.`,
-            basis: 'Recorded runway + pace estimate'
+            basis: 'Recorded runway + pace estimate',
+            followUps: ['How much can I safely spend today?', 'How can I save more next month?']
           };
         }
         return {
-          expression: 'caring',
-          text: `A ${peso(amt)} purchase would dip into the ${peso(runway.reservedBills)} set aside for upcoming bills (you currently have ${peso(runway.safeToSpend)} free). Waiting until after ${pdShort} would keep your bills safely covered.`,
-          basis: 'Actual recorded balances & bills'
+          pose: 'concerned',
+          expression: 'concerned',
+          text: `A ${peso(amt)} purchase would dip into the ${peso(runway.reservedBills)} set aside for upcoming bills (you currently have ${peso(runway.safeToSpend)} free). Waiting until after ${pdShort} would keep your essentials safely covered.`,
+          basis: 'Actual recorded balances & bills',
+          followUps: ['What bills are coming up?', 'How much can I safely spend today?']
         };
       }
     }
 
-    // 2. Upcoming bills
+    // 2. "How much can I safely spend today?"
+    if (/safe|today|allowance|pace|daily/.test(low) && !/health|summary|summarize/.test(low)) {
+      if (runway.status === 'shortfall') {
+        return {
+          pose: 'concerned',
+          expression: 'concerned',
+          text: `Your safe-to-spend allowance today is ${peso(0)} because upcoming bills (${peso(runway.reservedBills)}) exceed your total wallet balance (${peso(runway.totalBalance)}) by ${peso(runway.billShortfall)}.`,
+          basis: 'Actual recorded wallets & bills',
+          followUps: ['What bills are coming up?', 'Summarize my financial health.']
+        };
+      }
+      const paceMsg = Money.toCents(runway.remainingToday) >= 0
+        ? `You’ve spent ${peso(runway.spentToday)} today, leaving ${peso(runway.remainingToday)} comfortably within today’s ${peso(runway.dailyAllowance)} pace.`
+        : `You’ve spent ${peso(runway.spentToday)} today (${peso(Math.abs(runway.remainingToday))} above today’s ${peso(runway.dailyAllowance)} pace), with ${peso(runway.safeToSpend)} still free across the next ${runway.daysLeft} day${runway.daysLeft === 1 ? '' : 's'}.`;
+      return {
+        pose: Money.toCents(runway.remainingToday) >= 0 ? 'happy' : 'concerned',
+        expression: Money.toCents(runway.remainingToday) >= 0 ? 'happy' : 'concerned',
+        text: `Your daily safe-to-spend allowance is ${peso(runway.dailyAllowance)}/day until ${pdShort} (${runway.daysLeft} day${runway.daysLeft === 1 ? '' : 's'}). ${paceMsg}`,
+        basis: 'Actual recorded wallets, bills & today’s entries',
+        followUps: ['Where did my money go this week?', 'What bills are coming up?']
+      };
+    }
+
+    // 3. "Where did my money go this week?"
+    if (/week|7 day|recent/.test(low)) {
+      const wk = computeWeeklySpending(state.t, todayISO);
+      if (!wk.count) {
+        return {
+          pose: 'sleeping',
+          expression: 'sleeping',
+          text: 'Quiet week so far—no expenses have been recorded in the last 7 days. Add an entry or import a bank SMS whenever you’re ready.',
+          basis: 'Actual recorded ledger (last 7 days)',
+          followUps: ['How much can I safely spend today?', 'What bills are coming up?']
+        };
+      }
+      const cats = wk.categories.slice(0, 3).map(c => `${c.category} (${peso(c.spent)}, ${c.sharePct}%)`).join(', ');
+      const topTx = wk.largest[0] ? ` Largest single expense: ${wk.largest[0].s} (${peso(Math.abs(wk.largest[0].a))}).` : '';
+      return {
+        pose: 'insights',
+        expression: 'insights',
+        text: `Over the last 7 days, you recorded ${peso(wk.total)} across ${wk.count} expense${wk.count === 1 ? '' : 's'}. Top categories: ${cats}.${topTx}`,
+        basis: 'Actual recorded ledger (last 7 days)',
+        followUps: ['Any unusual spending?', 'How can I save more next month?']
+      };
+    }
+
+    // 4. Upcoming bills
     if (/bill|due|rent|wifi|wi-fi|payday|quarantine|utilities/.test(low)) {
       if (!state.b.length) {
         return {
-          expression: 'friendly',
-          text: `You don’t have any bills set aside right now. Adding recurring obligations like rent, Wi-Fi, or subscriptions helps me keep your ${peso(runway.dailyAllowance)}/day allowance realistic.`,
-          basis: 'Recorded bills list (0 items)'
+          pose: 'default',
+          expression: 'default',
+          text: `You don’t have any bills set aside right now. Adding recurring items like rent, Wi-Fi, or subscriptions helps me keep your ${peso(runway.dailyAllowance)}/day allowance realistic.`,
+          basis: 'Recorded bills list (0 items)',
+          followUps: ['How much can I safely spend today?', 'Summarize my financial health.']
         };
       }
       const list = [...state.b]
@@ -310,13 +472,36 @@
         ? `Right now, total bills exceed wallet balances by ${peso(runway.billShortfall)}.`
         : `Your current wallets fully cover them with ${peso(runway.safeToSpend)} left over until ${pdShort}.`;
       return {
-        expression: runway.status === 'shortfall' ? 'caring' : 'friendly',
-        text: `You have ${state.b.length} bill${state.b.length === 1 ? '' : 's'} totaling ${peso(runway.reservedBills)}: ${list}. ${coverNote}`,
-        basis: 'Actual recorded bills & wallet balances'
+        pose: runway.status === 'shortfall' ? 'concerned' : 'default',
+        expression: runway.status === 'shortfall' ? 'concerned' : 'default',
+        text: `You have ${state.b.length} upcoming bill${state.b.length === 1 ? '' : 's'} totaling ${peso(runway.reservedBills)}: ${list}. ${coverNote}`,
+        basis: 'Actual recorded bills & wallet balances',
+        followUps: ['How much can I safely spend today?', 'How can I save more next month?']
       };
     }
 
-    // 3. Budgets & specific category inquiry
+    // 5. Wallets & balances
+    if (/wallet|balance|account|gcash|maya|gotyme|cash|bank/.test(low) && !/health|summary|summarize/.test(low)) {
+      if (!state.w.length) {
+        return {
+          pose: 'waving',
+          expression: 'waving',
+          text: 'You haven’t added any wallets yet. Head to Wallets & Cards to add your first account.',
+          basis: 'Recorded wallets (0 accounts)',
+          followUps: ['How much can I safely spend today?']
+        };
+      }
+      const breakdown = state.w.map(w => `${w.n} (${peso(w.b)})`).join(', ');
+      return {
+        pose: 'default',
+        expression: 'default',
+        text: `Your total recorded balance is ${peso(runway.totalBalance)} across ${state.w.length} wallet${state.w.length === 1 ? '' : 's'}: ${breakdown}.`,
+        basis: 'Actual recorded wallet balances',
+        followUps: ['What bills are coming up?', 'How much can I safely spend today?']
+      };
+    }
+
+    // 6. Budgets & specific category inquiry
     const matchedCat = Domain.CATEGORIES.find(c => low.includes(c.toLowerCase()));
     if (/budget|limit|exceed/.test(low) || matchedCat) {
       if (matchedCat) {
@@ -327,76 +512,92 @@
           .slice(0, 3);
         if (!catRow && !catTxs.length) {
           return {
-            expression: 'friendly',
+            pose: 'default',
+            expression: 'default',
             text: `You haven’t recorded any ${matchedCat} expenses yet in this payday cycle.`,
-            basis: 'Actual recorded ledger'
+            basis: 'Actual recorded ledger',
+            followUps: ['Where did my money go this week?', 'Check my budgets']
           };
         }
         const topList = catTxs.map(t => `${t.s} (${peso(Math.abs(t.a))})`).join(', ');
         const limitNote = catRow && catRow.budgetCap > 0
           ? (catRow.budgetPct > 100
-              ? ` That’s a little above your ${peso(catRow.budgetCap)} limit (${catRow.budgetPct}%).`
+              ? ` Looks like ${matchedCat} ran a little higher than your ${peso(catRow.budgetCap)} limit (${catRow.budgetPct}%).`
               : ` You’re at ${catRow.budgetPct}% of your ${peso(catRow.budgetCap)} limit.`)
           : '';
         return {
-          expression: catRow && catRow.budgetPct > 100 ? 'caring' : 'friendly',
+          pose: catRow && catRow.budgetPct > 100 ? 'concerned' : 'insights',
+          expression: catRow && catRow.budgetPct > 100 ? 'concerned' : 'insights',
           text: `Recorded ${matchedCat} spending this cycle is ${peso(catRow ? catRow.spent : 0)}.${limitNote}${topList ? ` Largest entries: ${topList}.` : ''}`,
-          basis: 'Actual recorded ledger & your limits'
+          basis: 'Actual recorded ledger & your limits',
+          followUps: ['How can I save more next month?', 'Summarize my financial health.']
         };
       }
 
       const withLimits = insights.categories.filter(c => c.budgetCap > 0);
       if (!withLimits.length) {
         return {
+          pose: 'thinking',
           expression: 'thinking',
-          text: 'You haven’t set any category limits yet. You can add limits under Insights → Category limits, and I’ll gently flag when any category starts creeping up.',
-          basis: 'Your workspace budget settings'
+          text: 'You haven’t set any category limits yet. You can add them under Insights → Category limits, and I’ll gently flag when any category starts creeping up.',
+          basis: 'Your workspace budget settings',
+          followUps: ['Where did my money go this week?', 'How can I save more next month?']
         };
       }
       const over = withLimits.filter(c => c.budgetPct > 100);
       if (over.length) {
         const summary = over.map(c => `${c.category} (${peso(c.spent)} vs. ${peso(c.budgetCap)})`).join(', ');
         return {
-          expression: 'caring',
-          text: `Looks like spending ran a little higher than your limit in ${summary}. Ask me about a specific category if you’d like to see which purchases contributed the most.`,
-          basis: 'Actual cycle spending vs. your limits'
+          pose: 'concerned',
+          expression: 'concerned',
+          text: `Looks like spending ran a little higher than your limit in ${summary}. Want to see which purchases contributed the most?`,
+          basis: 'Actual cycle spending vs. your limits',
+          followUps: ['Yes, show me', 'How can I save more next month?']
         };
       }
       const closest = [...withLimits].sort((a, b) => b.budgetPct - a.budgetPct)[0];
       return {
-        expression: 'happy',
-        text: `Every tracked category is currently within your limits. ${closest.category} is the closest at ${closest.budgetPct}% (${peso(closest.spent)} of ${peso(closest.budgetCap)}).`,
-        basis: 'Actual cycle spending vs. your limits'
+        pose: 'excited',
+        expression: 'excited',
+        text: `Every tracked category is within your limits! ${closest.category} is closest at ${closest.budgetPct}% (${peso(closest.spent)} of ${peso(closest.budgetCap)}).`,
+        basis: 'Actual cycle spending vs. your limits',
+        followUps: ['How can I save more next month?', 'Summarize my financial health.']
       };
     }
 
-    // 4. Unusual spending / anomalies
+    // 7. Unusual spending / anomalies
     if (/unusual|spike|anomal|weird|big|largest|highest/.test(low)) {
       const outliers = findUnusualTransactions(state.t);
       if (!outliers.length) {
         return {
-          expression: 'friendly',
+          pose: 'default',
+          expression: 'default',
           text: state.t.length < 3
             ? 'I need at least 3 recorded expenses before I can spot unusual spending changes accurately.'
-            : 'Your recorded expenses look fairly consistent—no sudden single-purchase spikes stood out against your usual average.',
-          basis: 'Statistical check on recorded expenses'
+            : 'Your recorded expenses look steady—no sudden single-purchase spikes stood out against your usual average.',
+          basis: 'Statistical check on recorded expenses',
+          followUps: ['Where did my money go this week?', 'Summarize my financial health.']
         };
       }
       const desc = outliers.map(t => `${t.s} (${peso(Math.abs(t.a))} in ${t.c})`).join(' and ');
       return {
+        pose: 'thinking',
         expression: 'thinking',
         text: `Compared with your usual expense size, ${desc} stood out as noticeably larger than average. If those were planned, you’re all set—otherwise it’s a helpful spot to review.`,
-        basis: 'Actual recorded expenses vs. your average'
+        basis: 'Actual recorded expenses vs. your average',
+        followUps: ['How can I save more next month?', 'Check my budgets']
       };
     }
 
-    // 5. Spending patterns / where is money going
+    // 8. Spending patterns / where is money going
     if (/where|pattern|categor|spend|going|breakdown|top/.test(low)) {
       if (!insights.categories.length) {
         return {
-          expression: 'friendly',
+          pose: 'sleeping',
+          expression: 'sleeping',
           text: 'No expenses are recorded for this cycle yet. Once you add or import a few entries, I’ll break down your top categories here.',
-          basis: 'Actual recorded ledger (0 outflows)'
+          basis: 'Actual recorded ledger (0 outflows)',
+          followUps: ['How much can I safely spend today?', 'What bills are coming up?']
         };
       }
       const top3 = insights.categories
@@ -404,45 +605,58 @@
         .map(c => `${c.category} (${peso(c.spent)}, ${c.sharePct}%)`)
         .join(', ');
       return {
-        expression: 'thinking',
+        pose: 'insights',
+        expression: 'insights',
         text: `In this payday cycle, you’ve recorded ${peso(insights.totalOut)} in outflows across ${insights.entryCount} entr${insights.entryCount === 1 ? 'y' : 'ies'}. Top areas: ${top3}.`,
-        basis: 'Actual recorded ledger (current cycle)'
+        basis: 'Actual recorded ledger (current cycle)',
+        followUps: ['Any unusual spending?', 'How can I save more next month?']
       };
     }
 
-    // 6. Savings goals & practical next steps
-    if (/save|saving|goal|habit|improve|tip|advice|freedom/.test(low)) {
+    // 9. Savings goals & practical next steps
+    if (/save|saving|goal|habit|improve|tip|advice|next month|freedom/.test(low)) {
       const goal = state.savingsGoal && state.savingsGoal.target > 0 ? state.savingsGoal : null;
+      const goalPct = goal ? Math.min(100, Money.pctShare(Math.max(0, runway.safeToSpend), goal.target)) : 0;
       const goalLine = goal
-        ? ` Your "${goal.name}" goal target is ${peso(goal.target)}—your current free balance covers ${Math.min(100, Money.pctShare(Math.max(0, runway.safeToSpend), goal.target))}%.`
-        : ' Setting a small, concrete savings target in Insights is a great first step.';
+        ? ` Your "${goal.name}" target is ${peso(goal.target)}—your current free balance covers ${goalPct}%.`
+        : ' Setting a small, realistic savings target in Insights is a great first step.';
       const topCat = insights.topCategory;
       const habitTip = topCat
-        ? ` Since ${topCat.category} is your largest spending area (${peso(topCat.spent)}), trimming even 10% there next cycle would free up roughly ${peso(topCat.spent * 0.1)} (estimate).`
-        : ` Keeping your daily spend under ${peso(runway.dailyAllowance)}/day leaves any unspent buffer ready to roll into savings on ${pdShort}.`;
+        ? ` Since ${topCat.category} is your largest spending area (${peso(topCat.spent)}), trimming about 10% there next month would free up roughly ${peso(topCat.spent * 0.1)} (estimate).`
+        : ` Keeping daily spend under ${peso(runway.dailyAllowance)}/day lets any unspent buffer roll into savings after ${pdShort}.`;
       return {
-        expression: 'happy',
+        pose: goalPct >= 100 ? 'excited' : 'happy',
+        expression: goalPct >= 100 ? 'excited' : 'happy',
         text: `Small, steady habits build financial stability.${goalLine}${habitTip}`,
-        basis: 'Recorded balances + simple 10% estimate (not investment advice)'
+        basis: 'Recorded balances + simple 10% estimate (not investment advice)',
+        followUps: ['What bills are coming up?', 'Summarize my financial health.']
       };
     }
 
-    // 7. Default: Full grounded financial summary
+    // 10. Default / "Summarize my financial health."
     const statusLine = runway.status === 'shortfall'
       ? `Upcoming bills (${peso(runway.reservedBills)}) currently exceed wallet funds by ${peso(runway.billShortfall)}.`
       : `After setting aside ${peso(runway.reservedBills)} for ${state.b.length} bill${state.b.length === 1 ? '' : 's'}, you have ${peso(runway.safeToSpend)} free (${peso(runway.dailyAllowance)}/day for ${runway.daysLeft} day${runway.daysLeft === 1 ? '' : 's'} until ${pdShort}).`;
+    const milestones = computeMilestones(state, todayISO);
+    const milestoneNote = milestones.length ? ` Highlight: ${milestones[0].title}.` : '';
     return {
-      expression: runway.status === 'shortfall' ? 'caring' : 'friendly',
-      text: `Here’s your real snapshot: ${peso(runway.totalBalance)} across ${state.w.length} wallet${state.w.length === 1 ? '' : 's'}. ${statusLine} This cycle’s recorded cashflow is ${peso(insights.totalIn)} in and ${peso(insights.totalOut)} out.`,
-      basis: 'Actual recorded wallets, bills & ledger'
+      pose: runway.status === 'shortfall' ? 'concerned' : 'insights',
+      expression: runway.status === 'shortfall' ? 'concerned' : 'insights',
+      text: `Here’s your real snapshot: ${peso(runway.totalBalance)} across ${state.w.length} wallet${state.w.length === 1 ? '' : 's'}. ${statusLine} This cycle’s recorded cashflow is ${peso(insights.totalIn)} in and ${peso(insights.totalOut)} out.${milestoneNote}`,
+      basis: 'Actual recorded wallets, bills & ledger',
+      followUps: ['Where did my money go this week?', 'How can I save more next month?']
     };
   }
 
   return {
-    EXPRESSIONS,
+    POSES,
+    EXPRESSIONS: POSES,
+    ASSETS,
     QUICK_PROMPTS,
     renderOllie,
     buildDashboardBrief,
+    computeMilestones,
+    computeWeeklySpending,
     findUnusualTransactions,
     reply
   };

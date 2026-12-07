@@ -137,6 +137,9 @@
       copiedId: 0,
       // Ollie AI companion UI state (session-only chat, optional savings goal)
       companionOpen: false,
+      companionBusy: false,
+      companionError: '',
+      companionLastQuery: '',
       companionMsgs: [],
       savingsGoal: { name: 'Emergency Buffer', target: 5000 },
       // Domain collections
@@ -2638,7 +2641,11 @@
                   <button type="button" data-action="open-modal" data-modal="bill" data-id="${b.id}" class="${C.iconBtn}" aria-label="Edit ${esc(b.n)}">${icon(I.edit, 'w-4 h-4', 16)}</button>
                   <button type="button" data-action="open-modal" data-modal="confirmDelBill" data-id="${b.id}" class="${C.iconBtn} -mr-1.5" aria-label="Remove ${esc(b.n)}">${icon(I.trash, 'w-4 h-4', 16)}</button>
                 </div>
-              </li>`).join('') || `<li class="p-8 text-center ${C.meta}">No bills set aside yet. Add rent, utilities, or subscriptions so your daily allowance stays honest.</li>`}
+              </li>`).join('') || `<li class="p-8 text-center flex flex-col items-center">
+                ${Companion ? Companion.renderOllie('sleeping', { size: 72, framed: false, cls: 'mb-2' }) : ''}
+                <p class="text-sm font-semibold text-ink mb-1">No bills set aside yet</p>
+                <p class="${C.meta} max-w-sm">Add rent, Wi-Fi, or subscriptions so Ollie can protect them before calculating your daily safe-to-spend allowance.</p>
+              </li>`}
             </ul>
             ${S.b.length ? `<div class="flex justify-between px-5 py-3.5 border-t border-line text-sm font-semibold"><span>Total set aside</span><span class="tnum">${peso(r.reservedBills)}</span></div>` : ''}
           </section>
@@ -2728,21 +2735,27 @@
           const saved = Math.max(0, runway.safeToSpend);
           const pct = Math.min(100, Money.pctShare(saved, S.savingsGoal.target));
           const reached = pct >= 100;
-          return `<section class="${C.card} p-4 sm:p-5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4" aria-label="Savings milestone">
-            <div class="flex items-center gap-3.5 min-w-0 flex-1">
-              ${Companion.renderOllie(reached ? 'happy' : 'friendly', { size: 48 })}
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h2 class="text-sm font-semibold text-ink">${esc(S.savingsGoal.name)} ${reached ? '· Milestone reached!' : ''}</h2>
-                  <span class="tnum text-xs text-mute"><strong class="text-ink font-semibold">${peso(saved)}</strong> / ${peso(S.savingsGoal.target)} (${pct}%)</span>
+          const milestones = Companion.computeMilestones(S, today);
+          return `<section class="${C.card} p-4 sm:p-5 mb-4 space-y-3" aria-label="Savings milestone">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                ${Companion.renderOllie(reached ? 'excited' : 'insights', { size: 54 })}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                    <h2 class="text-sm font-semibold text-ink">${esc(S.savingsGoal.name)} ${reached ? '· Milestone reached!' : ''}</h2>
+                    <span class="tnum text-xs text-mute"><strong class="text-ink font-semibold">${peso(saved)}</strong> / ${peso(S.savingsGoal.target)} (${pct}%)</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-track overflow-hidden">
+                    <span class="block h-full rounded-full ${reached ? 'bg-gain' : 'bg-brand-primary'}" style="width:${pct}%"></span>
+                  </div>
+                  <p class="text-xs text-mute mt-1.5">${reached ? 'Nice work—your free balance after bills meets your goal!' : `${peso(Math.max(0, S.savingsGoal.target - saved))} more in free balance to reach this target.`}</p>
                 </div>
-                <div class="h-2 rounded-full bg-track overflow-hidden">
-                  <span class="block h-full rounded-full ${reached ? 'bg-gain' : 'bg-brand-primary'}" style="width:${pct}%"></span>
-                </div>
-                <p class="text-xs text-mute mt-1.5">${reached ? 'Nice work—your free balance after bills meets your goal.' : `${peso(Math.max(0, S.savingsGoal.target - saved))} more in free balance to reach this target.`}</p>
               </div>
+              <button type="button" data-action="open-modal" data-modal="goal" class="${C.btn2} h-9 px-3 text-xs shrink-0">Edit goal</button>
             </div>
-            <button type="button" data-action="open-modal" data-modal="goal" class="${C.btn2} h-9 px-3 text-xs shrink-0">Edit goal</button>
+            ${milestones.length ? `<div class="flex flex-wrap gap-2 pt-2.5 border-t border-line">
+              ${milestones.map(m => `<span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-paper border border-line text-ink"><span class="w-1.5 h-1.5 rounded-full bg-gain" aria-hidden="true"></span>${esc(m.title)}</span>`).join('')}
+            </div>` : ''}
           </section>`;
         })() : ''}
 
@@ -2995,20 +3008,63 @@
     (firstErr || modalRoot.querySelector('[data-autofocus]') || modalRoot.querySelector('[role="dialog"] button'))?.focus();
   }
 
+  let companionTimer = 0;
+  function completeCompanionReply(q) {
+    try {
+      const res = !S.authenticated
+        ? {
+            pose: 'waving',
+            expression: 'waving',
+            text: /encrypt|safe|security|privacy|aes/i.test(q)
+              ? 'Your card numbers, expiry dates, and CVVs are encrypted right in your browser with AES-256-GCM before anything is saved. Sign in or open the Demo Sandbox to see how it works!'
+              : /demo|try|start|how/i.test(q)
+                ? 'Tap “Open Demo Sandbox” on the sign-in panel to explore a live workspace with sample Philippine wallets, bills, and my real-time insights—no account required!'
+                : 'Hi! I’m Ollie, your One Wallet companion. Once you sign in or open the Demo Sandbox, I can break down your weekly spending, calculate your safe-to-spend pace, and keep an eye on upcoming bills with you.',
+            basis: 'Onboarding guide (no account loaded yet)',
+            followUps: ['How does encryption work?', 'How do I try the demo?']
+          }
+        : Companion.reply(q, S, getToday(), S.companionMsgs);
+
+      S.companionBusy = false;
+      S.companionError = '';
+      S.companionMsgs = [
+        ...(S.companionMsgs || []).slice(-18),
+        { role: 'ollie', text: res.text, pose: res.pose || res.expression || 'default', basis: res.basis, followUps: res.followUps || [] }
+      ];
+    } catch (err) {
+      S.companionBusy = false;
+      S.companionError = err?.message || 'Unable to review your data right now.';
+    }
+    R();
+    const list = document.getElementById('companion-log');
+    if (list) list.scrollTop = list.scrollHeight;
+  }
+
   function askCompanion(promptText) {
     if (!Companion) return;
     const q = String(promptText || '').trim();
     if (!q) return;
-    const res = Companion.reply(q, S, getToday());
+    if (companionTimer) { clearTimeout(companionTimer); companionTimer = 0; }
+    S.companionError = '';
+    S.companionLastQuery = q;
     S.companionMsgs = [
-      ...(S.companionMsgs || []).slice(-14),
-      { role: 'user', text: q },
-      { role: 'ollie', text: res.text, expression: res.expression, basis: res.basis }
+      ...(S.companionMsgs || []).slice(-18),
+      { role: 'user', text: q }
     ];
     S.companionOpen = true;
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || global.__OW_DISABLE_AUTOBOOT__) {
+      completeCompanionReply(q);
+      return;
+    }
+    S.companionBusy = true;
     R();
     const list = document.getElementById('companion-log');
     if (list) list.scrollTop = list.scrollHeight;
+    companionTimer = setTimeout(() => {
+      companionTimer = 0;
+      completeCompanionReply(q);
+    }, 220);
   }
 
   function saveSavingsGoal() {
@@ -3026,47 +3082,64 @@
   }
 
   function renderCompanionWidget() {
-    if (!Companion || !S.authenticated) return '';
+    if (!Companion) return '';
     const msgs = S.companionMsgs || [];
     const lastOllie = [...msgs].reverse().find(m => m.role === 'ollie');
-    const expr = lastOllie ? lastOllie.expression : 'friendly';
-    const brief = Companion.buildDashboardBrief(S, getToday());
+    const brief = S.authenticated
+      ? Companion.buildDashboardBrief(S, getToday())
+      : {
+          pose: 'waving',
+          greeting: 'Hi there!',
+          headline: 'I’m Ollie, your One Wallet financial companion.',
+          detail: 'Ask me how One Wallet calculates your daily safe-to-spend pace, or open the Demo Sandbox to chat with live numbers.',
+          prompt: 'How do I try the demo?'
+        };
+    const activePose = S.companionBusy ? 'thinking' : S.companionError ? 'concerned' : (lastOllie ? (lastOllie.pose || 'default') : brief.pose);
+    const chipPrompts = S.authenticated
+      ? (lastOllie && lastOllie.followUps && lastOllie.followUps.length ? lastOllie.followUps : Companion.QUICK_PROMPTS)
+      : ['How do I try the demo?', 'How does encryption work?'];
 
     return `
-      <div class="fixed bottom-20 md:bottom-5 right-4 z-30">
-        <button type="button" data-action="open-companion" aria-label="Open Ollie financial companion" class="inline-flex items-center gap-2 pl-1.5 pr-3.5 h-11 rounded-full bg-dark-surface text-dark-ink border border-dark-line hover:bg-dark-elevated active:scale-[0.97] transition-[transform,background-color] duration-150 cursor-pointer">
-          ${Companion.renderOllie(brief.expression, { size: 32, dark: true })}
-          <span class="text-xs font-semibold tracking-[-0.01em]">Ask Ollie</span>
+      <div class="fixed ${S.authenticated ? 'bottom-20 md:bottom-5' : 'bottom-5'} right-4 z-30">
+        <button type="button" data-action="open-companion" aria-label="Chat with Ollie the otter" class="group inline-flex items-center gap-2 pl-1.5 pr-4 h-12 rounded-full bg-dark-surface text-dark-ink border border-dark-line hover:bg-dark-elevated active:scale-[0.97] transition-[transform,background-color] duration-150 cursor-pointer">
+          ${Companion.renderOllie(brief.pose, { size: 36, dark: true, decorative: true })}
+          <span class="flex flex-col text-left leading-tight">
+            <span class="text-xs font-semibold tracking-[-0.01em] text-dark-ink">Chat with Ollie</span>
+            <span class="text-[11px] text-brand-emerald-bright font-medium">AI Companion</span>
+          </span>
         </button>
       </div>
 
       ${S.companionOpen ? `
         <div data-companion-backdrop class="fixed inset-0 z-50 bg-ink/40 flex justify-end">
-          <aside role="dialog" aria-modal="true" aria-label="Ollie Financial Companion" data-companion-panel class="dialog-in w-full sm:w-[410px] h-dvh bg-card border-l border-line flex flex-col">
+          <aside role="dialog" aria-modal="true" aria-label="Ollie Financial Companion" data-companion-panel class="dialog-in w-full sm:w-[420px] h-dvh bg-card border-l border-line flex flex-col">
             <div class="bg-dark-surface text-dark-ink border-b border-dark-line shrink-0">
               <div class="h-1 w-full flex" aria-hidden="true">
                 <span class="block h-full w-2/3 bg-brand-emerald-bright"></span>
                 <span class="block h-full w-1/3 bg-brand-amber-bright"></span>
               </div>
-              <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+              <div class="px-4 py-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-3 min-w-0">
-                  ${Companion.renderOllie(expr, { size: 42, dark: true })}
+                  ${Companion.renderOllie(activePose, { size: 46, dark: true })}
                   <div class="min-w-0">
                     <h2 class="text-sm font-semibold text-dark-ink leading-tight">Ollie · Financial Companion</h2>
-                    <p class="text-xs text-dark-mute leading-tight mt-0.5">100% local · grounded in your real data</p>
+                    <p class="text-xs text-dark-mute leading-tight mt-0.5">${S.companionBusy ? 'Checking your numbers…' : '100% local · grounded in your real data'}</p>
                   </div>
                 </div>
-                <button type="button" data-action="close-companion" aria-label="Close companion" class="inline-flex items-center justify-center w-9 h-9 rounded-ctl text-dark-mute hover:text-dark-ink hover:bg-dark-elevated cursor-pointer">${icon(I.close, 'w-4 h-4', 16)}</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${msgs.length ? `<button type="button" data-action="clear-companion" class="text-xs text-dark-mute hover:text-dark-ink px-2 h-8 rounded-ctl hover:bg-dark-elevated cursor-pointer">Clear</button>` : ''}
+                  <button type="button" data-action="close-companion" aria-label="Close companion" class="inline-flex items-center justify-center w-9 h-9 rounded-ctl text-dark-mute hover:text-dark-ink hover:bg-dark-elevated cursor-pointer">${icon(I.close, 'w-4 h-4', 16)}</button>
+                </div>
               </div>
             </div>
 
             <div id="companion-log" class="flex-1 overflow-y-auto p-4 space-y-3 bg-paper">
               <div class="flex items-start gap-2.5">
-                ${Companion.renderOllie(brief.expression, { size: 30 })}
+                ${Companion.renderOllie(brief.pose, { size: 34, decorative: true })}
                 <div class="rounded-card bg-card border border-line p-3 text-sm text-ink max-w-[85%]">
                   <p class="font-medium text-ink">${esc(brief.headline)}</p>
                   <p class="text-xs text-ink-2 mt-1 leading-relaxed">${esc(brief.detail)}</p>
-                  <p class="text-[11px] text-mute mt-2 pt-1.5 border-t border-line">Source: Actual recorded workspace data</p>
+                  <p class="text-[11px] text-mute mt-2 pt-1.5 border-t border-line">Source: ${S.authenticated ? 'Actual recorded workspace data' : 'One Wallet guide'}</p>
                 </div>
               </div>
 
@@ -3076,23 +3149,38 @@
                 </div>
               ` : `
                 <div class="flex items-start gap-2.5">
-                  ${Companion.renderOllie(m.expression || 'friendly', { size: 30 })}
+                  ${Companion.renderOllie(m.pose || 'default', { size: 34, decorative: true })}
                   <div class="rounded-card bg-card border border-line p-3 text-sm text-ink max-w-[85%]">
                     <p class="leading-relaxed">${esc(m.text)}</p>
                     ${m.basis ? `<p class="text-[11px] text-mute mt-2 pt-1.5 border-t border-line">Source: ${esc(m.basis)}</p>` : ''}
                   </div>
                 </div>
               `).join('')}
+
+              ${S.companionBusy ? `
+                <div class="flex items-start gap-2.5" role="status" aria-live="polite">
+                  ${Companion.renderOllie('thinking', { size: 34, decorative: true })}
+                  <div class="rounded-card bg-card border border-line px-3.5 py-2.5 text-xs text-mute">Ollie is looking over your numbers…</div>
+                </div>` : ''}
+
+              ${S.companionError ? `
+                <div class="flex items-start gap-2.5" role="alert">
+                  ${Companion.renderOllie('concerned', { size: 34, decorative: true })}
+                  <div class="rounded-card bg-card border border-alert/40 p-3 text-xs text-ink space-y-2 max-w-[85%]">
+                    <p class="text-alert font-medium">Couldn’t complete that check: ${esc(S.companionError)}</p>
+                    <button type="button" data-action="retry-companion" class="${C.btn2} h-8 px-3 text-xs">Try again</button>
+                  </div>
+                </div>` : ''}
             </div>
 
             <div class="p-3 border-t border-line bg-card shrink-0 space-y-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               <div class="flex flex-wrap gap-1.5">
-                ${Companion.QUICK_PROMPTS.slice(0, 4).map(qp => `<button type="button" data-action="ask-companion" data-prompt="${esc(qp)}" class="text-xs px-2.5 py-1 rounded-full bg-paper border border-line text-ink-2 hover:text-ink hover:border-ink/40 cursor-pointer">${esc(qp)}</button>`).join('')}
+                ${chipPrompts.slice(0, 5).map(qp => `<button type="button" data-action="ask-companion" data-prompt="${esc(qp)}" class="text-xs px-2.5 py-1 rounded-full bg-paper border border-line text-ink-2 hover:text-ink hover:border-ink/40 cursor-pointer">${esc(qp)}</button>`).join('')}
               </div>
               <div class="flex items-center gap-2">
                 <label for="companion-input" class="sr-only">Ask Ollie a financial question</label>
-                <input id="companion-input" type="text" class="${C.input} flex-1 text-sm" placeholder="Ask about spending, bills, or “Can I afford ₱500?”">
-                <button type="button" data-action="send-companion" class="${C.btn} px-3.5 shrink-0">Send</button>
+                <input id="companion-input" type="text" class="${C.input} flex-1 text-sm" placeholder="Ask Ollie anything about your finances…">
+                <button type="button" data-action="send-companion" class="${C.btn} px-3.5 shrink-0" ${S.companionBusy ? 'disabled' : ''}>Send</button>
               </div>
             </div>
           </aside>
@@ -3105,7 +3193,7 @@
     if (!shell) return;
 
     if (!S.authenticated || S.view === 'login') {
-      shell.innerHTML = V.login();
+      shell.innerHTML = `${V.login()}${renderCompanionWidget()}`;
       document.title = 'Sign in · One Wallet';
       renderModal();
       return;
@@ -3354,6 +3442,18 @@
         if (q) askCompanion(q);
         break;
       }
+      case 'retry-companion':
+        if (S.companionLastQuery) {
+          S.companionError = '';
+          completeCompanionReply(S.companionLastQuery);
+        }
+        break;
+      case 'clear-companion':
+        S.companionMsgs = [];
+        S.companionError = '';
+        S.companionBusy = false;
+        R();
+        break;
       case 'save-supabase':
         saveSupabaseSettings();
         break;
