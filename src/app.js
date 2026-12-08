@@ -2249,7 +2249,7 @@
           const brief = Companion.buildDashboardBrief(S, today);
           return `<section class="${C.card} p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5" aria-label="Ollie companion insight">
             <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-              ${Companion.renderOllie(brief.expression, { size: 48 })}
+              ${Companion.renderOllie(brief.expression, { size: 58 })}
               <div class="min-w-0">
                 <p class="text-xs font-medium text-mute">${esc(brief.greeting)} · Ollie</p>
                 <p class="text-sm font-semibold text-ink mt-0.5">${esc(brief.headline)}</p>
@@ -2742,7 +2742,7 @@
           return `<section class="${C.card} p-4 sm:p-5 mb-4 space-y-3" aria-label="Savings milestone">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                ${Companion.renderOllie(reached ? 'excited' : 'insights', { size: 54 })}
+                ${Companion.renderOllie(reached ? 'excited' : 'insights', { size: 62 })}
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
                     <h2 class="text-sm font-semibold text-ink">${esc(S.savingsGoal.name)} ${reached ? '· Milestone reached!' : ''}</h2>
@@ -3117,15 +3117,15 @@
 
     return `
       ${S.companionOpen ? `
-        <div class="fixed ${S.authenticated ? 'bottom-[156px] md:bottom-[104px]' : 'bottom-[104px]'} right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[392px] ollie-pop-in">
+        <div class="fixed ${S.authenticated ? 'bottom-[178px] md:bottom-[126px]' : 'bottom-[126px]'} right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[392px] ollie-pop-in">
           <div class="relative">
             <!-- Ollie perched freely on the top-left rim of the chat card -->
-            <div class="absolute -top-11 left-4 z-10 pointer-events-none ollie-perch">
-              ${Companion.renderOllie(activePose, { size: 70, framed: false, decorative: true })}
+            <div class="absolute -top-[52px] left-3 z-10 pointer-events-none ollie-perch">
+              ${Companion.renderOllie(activePose, { size: 84, framed: false, decorative: true })}
             </div>
 
             <aside role="dialog" aria-modal="false" aria-label="Ollie Financial Companion" data-companion-panel class="w-full max-h-[min(560px,68dvh)] bg-card border border-line rounded-[16px] shadow-[0_18px_48px_rgba(15,23,42,0.16)] flex flex-col overflow-hidden">
-              <div class="bg-card border-b border-line pt-3.5 pb-3 pl-[92px] pr-3.5 flex items-center justify-between gap-2 shrink-0">
+              <div class="bg-card border-b border-line pt-3.5 pb-3 pl-[104px] pr-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
                     <h2 class="text-sm font-semibold text-ink leading-tight">Ollie</h2>
@@ -3208,9 +3208,9 @@
         <button type="button" data-action="${S.companionOpen ? 'close-companion' : 'open-companion'}" aria-label="${S.companionOpen ? 'Minimize Ollie chat' : 'Chat with Ollie the otter'}" aria-expanded="${Boolean(S.companionOpen)}" class="group relative flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-primary rounded-full">
           ${!S.companionOpen ? `<span class="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 mb-1 px-2.5 py-1 rounded-full bg-dark-surface text-dark-ink border border-dark-line text-[11px] font-medium whitespace-nowrap">Ask Ollie</span>` : ''}
           <span class="ollie-idle block transition-transform duration-150 group-hover:scale-110 group-active:scale-95">
-            ${Companion.renderOllie(S.companionOpen ? 'happy' : brief.pose, { size: 74, framed: false, decorative: true })}
+            ${Companion.renderOllie(S.companionOpen ? 'happy' : brief.pose, { size: 96, framed: false, decorative: true })}
           </span>
-          <span class="ollie-shadow -mt-2 block w-12 h-2.5 rounded-full border border-brand-orange-bright/65 bg-brand-orange-bright/15" aria-hidden="true"></span>
+          <span class="ollie-shadow -mt-2.5 block w-16 h-3 rounded-full border border-brand-orange-bright/65 bg-brand-orange-bright/15" aria-hidden="true"></span>
         </button>
       </div>
     `;
