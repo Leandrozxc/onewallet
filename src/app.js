@@ -2656,30 +2656,27 @@
             ${S.b.length ? `<div class="flex justify-between px-5 py-3.5 border-t border-line text-sm font-semibold"><span>Total set aside</span><span class="tnum">${peso(r.reservedBills)}</span></div>` : ''}
           </section>
 
-          <aside class="${C.cardDark} overflow-hidden">
-            <div class="h-1 w-full ${r.status === 'shortfall' ? 'bg-alert' : 'bg-brand-amber-bright'}" aria-hidden="true"></div>
-            <div class="p-5 space-y-4">
-              <div class="flex items-center justify-between gap-3 pb-2.5 border-b border-dark-line">
-                <h2 class="text-base font-semibold text-dark-ink tracking-[-0.01em]">Payday bill coverage</h2>
-                <span class="tnum text-xs font-medium px-2 py-0.5 rounded-full bg-dark-elevated border border-dark-line text-brand-amber-bright">${r.daysLeft}d left</span>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-dark-mute mb-1.5 tnum">
-                  <span>Reserved for ${S.b.length} bill${S.b.length === 1 ? '' : 's'}</span>
-                  <span class="font-semibold ${r.status === 'shortfall' ? 'text-brand-amber-bright' : 'text-dark-ink'}">${r.status === 'shortfall' ? 'Exceeds balance' : `${resPct}% of total`}</span>
-                </div>
-                <div class="h-2 rounded-full bg-dark-bg overflow-hidden">
-                  <span class="block h-full rounded-full ${r.status === 'shortfall' ? 'bg-alert' : 'bg-brand-amber-bright'}" style="width:${resPct}%"></span>
-                </div>
-              </div>
-              <dl class="tnum text-sm rounded-card bg-dark-elevated border border-dark-line p-3.5 space-y-2.5">
-                <div class="flex justify-between"><dt class="text-dark-mute">Total wallet balance</dt><dd class="font-medium text-dark-ink">${peso(r.totalBalance)}</dd></div>
-                <div class="flex justify-between"><dt class="text-dark-mute">Quarantined bills</dt><dd class="font-medium text-brand-amber-bright">− ${peso(r.reservedBills)}</dd></div>
-                ${r.status === 'shortfall'
-                  ? `<div class="flex justify-between pt-2 border-t border-dark-line font-semibold text-brand-amber-bright"><dt>Coverage shortfall</dt><dd>− ${peso(r.billShortfall)}</dd></div>`
-                  : `<div class="flex justify-between pt-2 border-t border-dark-line font-semibold text-dark-ink"><dt>Safe to spend until ${esc(pdShort)}</dt><dd class="text-brand-emerald-bright">${peso(r.safeToSpend)}</dd></div>`}
-              </dl>
+          <aside class="${C.card} border-l-[3px] ${r.status === 'shortfall' ? 'border-l-alert' : 'border-l-brand-orange'} p-5 space-y-4">
+            <div class="flex items-center justify-between gap-3 pb-2.5 border-b border-line">
+              <h2 class="${C.cardTitle}">Payday bill coverage</h2>
+              <span class="tnum text-xs font-medium px-2 py-0.5 rounded-full bg-brand-orange-soft text-brand-orange-text">${r.daysLeft}d left</span>
             </div>
+            <div>
+              <div class="flex justify-between text-xs text-mute mb-1.5 tnum">
+                <span>Reserved for ${S.b.length} bill${S.b.length === 1 ? '' : 's'}</span>
+                <span class="font-semibold ${r.status === 'shortfall' ? 'text-alert' : 'text-ink'}">${r.status === 'shortfall' ? 'Exceeds balance' : `${resPct}% of total`}</span>
+              </div>
+              <div class="h-2 rounded-full bg-track overflow-hidden">
+                <span class="block h-full rounded-full ${r.status === 'shortfall' ? 'bg-alert' : 'bg-brand-orange'}" style="width:${resPct}%"></span>
+              </div>
+            </div>
+            <dl class="tnum text-sm rounded-card bg-paper border border-line p-3.5 space-y-2.5">
+              <div class="flex justify-between"><dt class="text-ink-2">Total wallet balance</dt><dd class="font-medium text-ink">${peso(r.totalBalance)}</dd></div>
+              <div class="flex justify-between"><dt class="text-ink-2">Quarantined bills</dt><dd class="font-medium text-brand-orange-text">− ${peso(r.reservedBills)}</dd></div>
+              ${r.status === 'shortfall'
+                ? `<div class="flex justify-between pt-2 border-t border-line font-semibold text-alert"><dt>Coverage shortfall</dt><dd>− ${peso(r.billShortfall)}</dd></div>`
+                : `<div class="flex justify-between pt-2 border-t border-line font-semibold text-ink"><dt>Safe to spend until ${esc(pdShort)}</dt><dd class="text-gain">${peso(r.safeToSpend)}</dd></div>`}
+            </dl>
           </aside>
         </div>`;
     },
@@ -2719,9 +2716,9 @@
           <button type="button" data-action="open-modal" data-modal="budgets" class="${C.btn2}">Category limits</button>`)}
 
         <div class="grid gap-3 grid-cols-2 lg:grid-cols-4 mb-4">
-          <div class="${C.cardDark} p-4">
-            <p class="text-xs text-dark-mute">Net cashflow</p>
-            <p class="tnum text-[22px] leading-tight font-semibold tracking-[-0.02em] mt-1 ${Money.toCents(ins.netCashflow) >= 0 ? 'text-brand-emerald-bright' : 'text-dark-ink'}">${signed(ins.netCashflow, { neutralZero: true })}</p>
+          <div class="${C.card} border-l-[3px] ${Money.toCents(ins.netCashflow) >= 0 ? 'border-l-gain' : 'border-l-brand-navy'} p-4">
+            <p class="${C.meta}">Net cashflow</p>
+            <p class="tnum text-[22px] leading-tight font-semibold tracking-[-0.02em] mt-1 ${Money.toCents(ins.netCashflow) >= 0 ? 'text-gain' : 'text-ink'}">${signed(ins.netCashflow, { neutralZero: true })}</p>
           </div>
           <div class="${C.card} p-4">
             <p class="${C.meta}">Outflow vs. income</p>
@@ -2729,7 +2726,7 @@
           </div>
           <div class="${C.card} p-4">
             <p class="${C.meta}">Top expense category</p>
-            <p class="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-marigold mt-1 truncate">${ins.topCategory ? `${esc(ins.topCategory.category)} (${ins.topCategory.sharePct}%)` : '—'}</p>
+            <p class="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-brand-orange-text mt-1 truncate">${ins.topCategory ? `${esc(ins.topCategory.category)} (${ins.topCategory.sharePct}%)` : '—'}</p>
           </div>
           <div class="${C.card} p-4">
             <p class="${C.meta}">Daily safe allowance</p>

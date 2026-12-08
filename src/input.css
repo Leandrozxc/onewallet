@@ -2,31 +2,30 @@
 @source "../index.html";
 @source "./*.js";
 
-/* OneWallet Official Design System — Derived directly from assets/logo.png & assets/logo-dark.png.
-   Hierarchy: Deep Navy (#0F172A) primary brand identity · Warm Light Workspace (#F7F6F3) ·
-   Orange (#D97706 / #F59E0B) secondary brand accent · Green (#15803D / #22C55E) financial positive. */
+/* OneWallet Official Design System — Derived strictly from assets/logo.png & assets/logo-dark.png.
+   Logo Palette: Midnight Navy (#0F172A) primary · Amber Orange (#D97706 / #B45309 / #F59E0B) secondary ·
+   Forest Green (#15803D / #22C55E) financial positive · Cool crisp neutral workspace (#F6F7F9). */
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Official Brand Hierarchy (from logo.png & logo-dark.png) */
+  /* Official Logo Brand Palette */
   --color-brand-navy: #0F172A;
   --color-brand-navy-hover: #1E293B;
   --color-brand-orange: #D97706;
+  --color-brand-orange-text: #B45309;
   --color-brand-orange-bright: #F59E0B;
   --color-brand-orange-soft: #FEF3C7;
   --color-brand-green: #15803D;
   --color-brand-green-hover: #166534;
   --color-brand-green-bright: #22C55E;
 
-  /* Legacy aliases preserved for module compatibility */
+  /* Semantic aliases mapped cleanly to the 3 logo colors */
   --color-brand-primary: #0F172A;
   --color-brand-primary-hover: #1E293B;
-  --color-brand-secondary: #D97706;
-  --color-brand-accent: #D97706;
   --color-brand-emerald-bright: #22C55E;
   --color-brand-amber-bright: #F59E0B;
 
-  /* Deep Navy Brand Shell & Surfaces */
+  /* Deep Navy Brand Shell & Focal Surfaces */
   --color-dark-bg: #0B1220;
   --color-dark-surface: #0F172A;
   --color-dark-elevated: #17223B;
@@ -34,18 +33,17 @@
   --color-dark-ink: #F8FAFC;
   --color-dark-mute: #94A3B8;
 
-  /* Warm Light Workspace Surfaces */
-  --color-paper: #F7F6F3;
+  /* Cool Crisp Light Workspace Surfaces (harmonizes with #0F172A Navy) */
+  --color-paper: #F6F7F9;
   --color-card: #FFFFFF;
-  --color-subtle: #EFECE6;
-  --color-line: #E4E0D8;
-  --color-track: #E7E4DC;
+  --color-subtle: #EEF1F6;
+  --color-line: #E2E6EE;
+  --color-track: #E5E9F0;
 
   /* Typography & Financial Status Semantics */
   --color-ink: #0F172A;
   --color-ink-2: #334155;
-  --color-mute: #57534E;
-  --color-accent: #1D5FBF;
+  --color-mute: #475569;
   --color-marigold: #D97706;
   --color-gain: #15803D;
   --color-alert: #B91C1C;
@@ -67,14 +65,14 @@
     font-feature-settings: "tnum" 0;
     background-color: var(--color-paper);
     color: var(--color-ink);
-    caret-color: var(--color-accent);
+    caret-color: var(--color-brand-navy);
   }
   ::selection {
-    background: #DBEAFE;
+    background: var(--color-brand-orange-soft);
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-brand-navy);
     outline-offset: 2px;
   }
   .tnum {

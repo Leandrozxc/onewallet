@@ -157,8 +157,10 @@ test('Production CSS & Responsive/Accessibility Markup Verification', () => {
   const css = fs.readFileSync(cssPath, 'utf8');
   assert.ok(css.length > 15000, 'Compiled CSS bundle should contain full Tailwind utilities');
 
-  // Verify DESIGN.md Ledger Cobalt accent (#1D5FBF / #1d5fbf), tabular-nums, skip-link, reduced-motion, and breakpoints
-  assert.match(css, /#1d5fbf/i);
+  // Verify official logo-derived brand palette (#0f172a Navy, #d97706 Orange, #15803d Green), tabular-nums, skip-link, reduced-motion, and breakpoints
+  assert.match(css, /#0f172a/i);
+  assert.match(css, /#d97706/i);
+  assert.match(css, /#15803d/i);
   assert.ok(css.includes('tabular-nums'));
   assert.ok(css.includes('.skip-link'));
   assert.ok(css.includes('prefers-reduced-motion'));
